@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cilium
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      url: oci://quay.io/cilium/charts/cilium
+      ref:
+        tag: 1.20.5
+        digest: sha256:873a782bf1064b08fbb05f64c4ed50fcb66d6f05f981f817bddd91f038b69935
+  # https://fluxcd.io/flux/components/helm/helmreleases/#controlling-the-lifecycle-of-custom-resource-definitions
+  install:
+    crds: CreateReplace
+  interval: 30m
+  upgrade:
+    crds: CreateReplace
+  # https://docs.cilium.io/en/stable/helm-reference/
+  values:
+    cgroup:
+      # NixOS already mounts cgroup v2 on the host
+      autoMount:
+        enabled: false
+      hostRoot: /sys/fs/cgroup
+    envoy:
+      # HTTP routing uses standalone Envoy Gateway, with no Cilium L7 policies
+      enabled: false
+    hubble:
+      enabled: false
+    ipam:
+      # k3s owns address allocation; Cilium consumes each node's PodCIDR
+      mode: kubernetes
+    # Reach the host API before Cilium has brought up ClusterIP forwarding
+    k8sServiceHost: 127.0.0.1
+    k8sServicePort: 6443
+    # Paired with --disable-kube-proxy in ../cilium.host.nix
+    kubeProxyReplacement: true
+    # https://docs.cilium.io/en/stable/network/l2-announcements/
+    l2announcements:
+      enabled: true
+    operator:
+      # Single-node cluster (luna)
+      replicas: 1
+    rollOutCiliumPods: true

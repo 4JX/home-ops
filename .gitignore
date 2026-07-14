@@ -1,0 +1,10 @@
+# Local editor files
+.history/
+.vscode/
+
+# Development environment
+.direnv/
+references/
+
+# Cloudflare Tunnel credentials
+/cloudflare-tunnel.json

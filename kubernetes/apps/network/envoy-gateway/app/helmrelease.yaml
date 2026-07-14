@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: envoy-gateway
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      url: oci://mirror.gcr.io/envoyproxy/gateway-helm
+      ref:
+        tag: v1.10.1
+        digest: sha256:5f9c690878489c3560d841a73a9d1228ed6616bbb4e40844aee9a853e0fdee9a
+  # https://fluxcd.io/flux/components/helm/helmreleases/#controlling-the-lifecycle-of-custom-resource-definitions
+  install:
+    crds: CreateReplace
+  interval: 30m
+  upgrade:
+    crds: CreateReplace
+  # https://gateway.envoyproxy.io/docs/tasks/operations/gateway-namespace-mode/
+  values:
+    config:
+      envoyGateway:
+        provider:
+          kubernetes:
+            deploy:
+              # Deploy gateway data plane resources in the namespaces the Gateways
+              # are defined in as opposed to one shared envoy namespace to have predictable
+              # service names
+              type: GatewayNamespace

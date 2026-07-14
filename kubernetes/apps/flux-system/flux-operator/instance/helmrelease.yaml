@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: flux-instance
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      url: oci://ghcr.io/controlplaneio-fluxcd/charts/flux-instance
+      ref:
+        tag: 0.65.0
+        digest: sha256:7ca8e3743f7f9e2bf5a372c9110498c42f5993fe1bec9ff97ad43e3dfa489cdd
+  interval: 30m
+  # https://fluxoperator.dev/docs/charts/flux-instance/
+  values:
+    # https://github.com/controlplaneio-fluxcd/charts/issues/177
+    # Use the chart's :latest manifests; the operator filters for valid flux versions
+    commonAnnotations:
+      fluxcd.controlplane.io/reconcileArtifactEvery: 1h
+    instance:
+      cluster:
+        networkPolicy: false
+        size: medium
+      components:
+        - source-controller
+        - kustomize-controller
+        - helm-controller
+        - notification-controller
+        - source-watcher
+      sync:
+        kind: GitRepository
+        url: https://github.com/4JX/home-ops.git
+        ref: refs/heads/main
+        path: kubernetes/apps
+        interval: 1h
+      # https://fluxoperator.dev/docs/instance/customization/
+      kustomize:
+        patches:
+          # Decrypt the root and apply common defaults to its child Kustomizations
+          - patch: |-
+              - op: add
+                path: /spec/decryption
+                value:
+                  provider: sops
+              - op: add
+                path: /spec/patches
+                value:
+                  - patch: |-
+                      apiVersion: kustomize.toolkit.fluxcd.io/v1
+                      kind: Kustomization
+                      metadata:
+                        name: _
+                      spec:
+                        decryption:
+                          provider: sops
+                        retryInterval: 2m
+                    target:
+                      group: kustomize.toolkit.fluxcd.io
+                      kind: Kustomization
+            target:
+              group: kustomize.toolkit.fluxcd.io
+              kind: Kustomization
+              name: flux-system
+          # https://fluxcd.io/flux/components/kustomize/options/
+          - patch: |-
+              - op: add
+                path: /spec/template/spec/containers/0/args/-
+                value: --sops-age-secret=sops-age
+              - op: add
+                path: /spec/template/spec/containers/0/args/-
+                value: --feature-gates=StrictPostBuildSubstitutions=true
+            target:
+              kind: Deployment
+              name: kustomize-controller

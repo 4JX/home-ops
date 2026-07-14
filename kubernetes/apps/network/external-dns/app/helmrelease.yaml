@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: external-dns
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      url: oci://registry.k8s.io/external-dns/charts/external-dns
+      ref:
+        tag: 1.24.0
+        digest: sha256:1273036048cd516dfd077a27b653c15c28aba69b676ec3b081e00be90abec8a5
+  interval: 30m
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
+  # https://kubernetes-sigs.github.io/external-dns/latest/charts/external-dns/#values
+  values:
+    # https://kubernetes-sigs.github.io/external-dns/latest/docs/tutorials/cloudflare/
+    provider:
+      name: cloudflare
+    env:
+      - name: CF_API_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: external-dns-cloudflare-secret
+            key: api-token
+    domainFilters:
+      - ${CLUSTER_DOMAIN}
+    sources:
+      - gateway-httproute # Application route hostnames
+      - crd # cloudflared CNAME
+    # https://kubernetes-sigs.github.io/external-dns/latest/docs/flags/#flags
+    extraArgs:
+      # Proxied records are the default for the cloudflared tunnel
+      - --cloudflare-proxied
+      - --gateway-name=envoy-external
+      - --gateway-namespace=network
+    policy: sync
+    # https://kubernetes-sigs.github.io/external-dns/latest/docs/registry/registry/
+    registry: txt
+    txtOwnerId: ${CLUSTER_NAME}
+    # The trailing dot supports TXT ownership records for apex domains
+    txtPrefix: k8s.%{record_type}.
+    triggerLoopOnEvent: true
+    deploymentAnnotations:
+      secret.reloader.stakater.com/reload: external-dns-cloudflare-secret

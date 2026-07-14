@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: "Renovate"
+
+"on":
+  workflow_dispatch:
+    inputs:
+      dryRun:
+        description: Dry Run
+        type: choice
+        options: ["false", extract, lookup, full]
+        default: "false"
+      logLevel:
+        description: Log Level
+        type: choice
+        options: [info, debug, trace]
+        default: info
+      version:
+        description: Renovate version
+        type: string
+        default: latest
+      force:
+        description: Renovate force config as JSON
+        type: string
+        default: "{}"
+  schedule:
+    - cron: "0 * * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - .renovaterc
+      - .renovate/**.json
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  RENOVATE_PLATFORM: github
+  RENOVATE_PLATFORM_COMMIT: true
+  RENOVATE_AUTODISCOVER: true
+  RENOVATE_AUTODISCOVER_FILTER: "${{ github.repository }}"
+
+jobs:
+  renovate:
+    name: Renovate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate Token
+        # https://github.com/actions/create-github-app-token#usage
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: "${{ vars.BOT_CLIENT_ID }}"
+          private-key: "${{ secrets.BOT_APP_PRIVATE_KEY }}"
+          # https://docs.renovatebot.com/modules/platform/github/#running-as-a-github-app
+          permission-administration: read
+          permission-checks: write
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-statuses: write
+          permission-vulnerability-alerts: read
+          permission-workflows: write
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: "${{ steps.app-token.outputs.token }}"
+          persist-credentials: false
+
+      - name: Resolve bot user ID
+        id: bot
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          user_id=$(gh api "/users/${APP_SLUG}[bot]" --jq .id)
+          echo "id=${user_id}" >> "$GITHUB_OUTPUT"
+
+      - name: Renovate
+        # https://github.com/renovatebot/github-action#usage
+        uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
+        env:
+          RENOVATE_USERNAME: "${{ steps.app-token.outputs.app-slug }}[bot]"
+          RENOVATE_GIT_AUTHOR: >-
+            ${{ steps.app-token.outputs.app-slug }} <${{ steps.bot.outputs.id }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com>
+          RENOVATE_DRY_RUN: ${{ inputs.dryRun || 'false' }}
+          RENOVATE_FORCE: ${{ inputs.force || '{}' }}
+          LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
+        with:
+          token: "${{ steps.app-token.outputs.token }}"
+          renovate-version: "${{ inputs.version || 'latest' }}"

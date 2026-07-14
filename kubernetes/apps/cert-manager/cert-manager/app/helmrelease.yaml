@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cert-manager
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      url: oci://quay.io/jetstack/charts/cert-manager
+      ref:
+        tag: v1.21.3
+        digest: sha256:e482675aec32862d323a9218293ff7de81192337998615e4378c56498473f240
+  interval: 30m
+  # https://artifacthub.io/packages/helm/cert-manager/cert-manager
+  values:
+    crds:
+      enabled: true
+    # https://cert-manager.io/docs/configuration/acme/dns01/#setting-nameservers-for-dns01-self-check
+    dns01RecursiveNameservers: https://1.1.1.1:443/dns-query,https://1.0.0.1:443/dns-query
+    dns01RecursiveNameserversOnly: true
+    prometheus:
+      enabled: false

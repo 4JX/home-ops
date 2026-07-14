@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: local-path-provisioner
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      url: oci://ghcr.io/rancher/local-path-provisioner/charts/local-path-provisioner
+      ref:
+        tag: 0.0.38
+        digest: sha256:1ce92a11ca669cdd68f5183f424e9edf7f5ce85c5f11689fac74074dec530ef6
+  interval: 30m
+  # https://github.com/rancher/local-path-provisioner/blob/master/deploy/chart/local-path-provisioner/values.yaml
+  values:
+    image:
+      repository: docker.io/rancher/local-path-provisioner
+      tag: v0.0.38@sha256:fda898fc822433e0e6372c66eca1959c135d666a1677123782b6ce5364a2769c
+    helperImage:
+      repository: ghcr.io/home-operations/busybox
+      tag: 1.38.0@sha256:ff88728f0d5fe50a9984f6cc04d7d1185590b628f29ef4e6a3ec8cae7169e0c8
+    nodePathMap:
+      # Must match systemd.tmpfiles.rules in ../local-path-provisioner.host.nix
+      - node: DEFAULT_PATH_FOR_NON_LISTED_NODES
+        paths:
+          - /containers/config/kubernetes
+    storageClass:
+      defaultClass: true
+      defaultVolumeType: local
+      provisionerName: rancher.io/local-path
+      # Retain config data for recovery after application removal
+      reclaimPolicy: Retain

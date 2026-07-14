@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: flux-operator
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: flux-operator
+  interval: 1h
+  path: ./kubernetes/apps/flux-system/flux-operator/app
+  # Retain the Flux operator when manifests are removed from Git
+  prune: false
+  sourceRef:
+    kind: ExternalArtifact
+    name: flux-operator
+  targetNamespace: flux-system
+  timeout: 5m
+  wait: false
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: flux-instance
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: flux-instance
+  dependsOn:
+    - name: flux-operator
+  interval: 1h
+  path: ./kubernetes/apps/flux-system/flux-operator/instance
+  # Retain Flux when manifests are removed from Git
+  prune: false
+  sourceRef:
+    kind: ExternalArtifact
+    name: flux-operator
+  targetNamespace: flux-system
+  timeout: 5m
+  wait: false
