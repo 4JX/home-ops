@@ -4,11 +4,15 @@ kind: HelmRelease
 metadata:
   name: envoy-gateway
 spec:
-  # Resolve the controller chart from the pinned OCIRepository below.
   # Chart values: https://gateway.envoyproxy.io/docs/install/gateway-helm-api/
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: envoy-gateway
+    spec:
+      interval: 15m
+      url: oci://mirror.gcr.io/envoyproxy/gateway-helm
+      ref:
+        tag: 1.8.3
+        digest: sha256:74551245ad0b0608f207e52c9ec3ce96ddd14e7655d12d5005c1c1d03b9d422a
   install:
     # The controller chart manages its Gateway API CRDs.
     crds: CreateReplace

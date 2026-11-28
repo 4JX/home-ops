@@ -10,7 +10,7 @@ let
   # Read bootstrap values from the manifests Flux will later reconcile.
   # Flux Instance chart docs: https://fluxoperator.dev/docs/charts/flux-instance/
   ciliumHelmRelease = ../kubernetes/apps/kube-system/cilium/app/helmrelease.yaml;
-  ciliumOCIRepository = ../kubernetes/apps/kube-system/cilium/app/ocirepository.yaml;
+  fluxOperatorHelmRelease = ../kubernetes/apps/flux-system/flux-operator/app/helmrelease.yaml;
   fluxInstanceHelmRelease = ../kubernetes/apps/flux-system/flux-instance/app/helmrelease.yaml;
 in
 writeShellApplication {
@@ -47,13 +47,14 @@ writeShellApplication {
       exit 1
     fi
 
+    if [[ -n "$sopsAgeKeyFile" && ! -r "$sopsAgeKeyFile" ]]; then
+      echo "SOPS age key is not readable: $sopsAgeKeyFile" >&2
+      exit 1
+    fi
+
     ensure_sops_key() {
       if [[ -z "$sopsAgeKeyFile" ]]; then
         return 0
-      fi
-      if [[ ! -r "$sopsAgeKeyFile" ]]; then
-        echo "SOPS age key is not readable: $sopsAgeKeyFile" >&2
-        exit 1
       fi
 
       kubectl create secret generic sops-age \
@@ -64,8 +65,13 @@ writeShellApplication {
         | kubectl apply --filename -
     }
 
-    # Wait for API readiness.
-    until kubectl get --raw=/readyz >/dev/null 2>&1; do
+    echo "Waiting for the Kubernetes API..."
+    deadline=$((SECONDS + 120))
+    until kubectl get --raw=/readyz --request-timeout=5s >/dev/null 2>&1; do
+      if ((SECONDS >= deadline)); then
+        echo "Kubernetes API did not become ready within 2 minutes" >&2
+        exit 1
+      fi
       sleep 2
     done
 
@@ -74,43 +80,40 @@ writeShellApplication {
         | yq --exit-status '.info.status == "deployed"' >/dev/null 2>&1
     }
 
-    # Leave releases Flux already owns alone.
-    if release_is_deployed cilium kube-system \
-      && release_is_deployed flux-operator flux-system \
-      && release_is_deployed flux-instance flux-system; then
-      ensure_sops_key
-      exit 0
-    fi
-
     workdir="$(mktemp --directory)"
     trap 'rm -rf "$workdir"' EXIT
 
-    yq '.spec.values' ${ciliumHelmRelease} > "$workdir/cilium-values.yaml"
-    yq '.spec.values' ${fluxInstanceHelmRelease} > "$workdir/flux-instance-values.yaml"
-    cilium_chart="$(yq --unwrapScalar '.spec.url' ${ciliumOCIRepository})"
-    cilium_version="$(yq --unwrapScalar '.spec.ref.tag' ${ciliumOCIRepository})"
-    flux_operator_artifact="$(yq --unwrapScalar '.spec.values.instance.distribution.artifact' ${fluxInstanceHelmRelease})"
-    # The manifest bundle tag has a leading v; Helm expects the chart version.
-    flux_operator_version="''${flux_operator_artifact##*:v}"
+    install_release() {
+      local manifest="$1" namespace="$2"
+      local release chart values
+      shift 2
+      release="$(yq --unwrapScalar '.metadata.name' "$manifest")"
+
+      # Leave each deployed release under Flux's control, including partial reruns.
+      if release_is_deployed "$release" "$namespace"; then
+        echo "$namespace/$release is already deployed; skipping"
+        return 0
+      fi
+
+      # Install the same immutable chart and values Flux will reconcile.
+      chart="$(yq --unwrapScalar '.spec.chart.spec | .url + "@" + .ref.digest' "$manifest")"
+      values="$workdir/$release-values.yaml"
+      yq '.spec.values // {}' "$manifest" > "$values"
+
+      echo "Bootstrapping $namespace/$release..."
+      helm upgrade --install "$release" "$chart" \
+        --namespace "$namespace" \
+        --create-namespace \
+        --values "$values" \
+        "$@"
+    }
 
     # Flux cannot start until Cilium is ready.
-    helm upgrade --install cilium "$cilium_chart" \
-      --namespace kube-system \
-      --version "$cilium_version" \
-      --values "$workdir/cilium-values.yaml" \
-      --wait \
-      --timeout 10m
+    install_release ${ciliumHelmRelease} kube-system --wait --timeout 10m
 
     kubectl wait node --all --for=condition=Ready --timeout=5m
 
-    helm upgrade --install flux-operator \
-      oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator \
-      --namespace flux-system \
-      --create-namespace \
-      --version "$flux_operator_version" \
-      --set web.networkPolicy.create=false \
-      --wait \
-      --timeout 5m
+    install_release ${fluxOperatorHelmRelease} flux-system --wait --timeout 5m
 
     # The key must exist before Flux creates kustomize-controller with its
     # global SOPS decryption flag.
@@ -122,11 +125,8 @@ writeShellApplication {
       --timeout=2m
 
     # FluxInstance reconciles the controllers asynchronously.
-    helm upgrade --install flux-instance \
-      oci://ghcr.io/controlplaneio-fluxcd/charts/flux-instance \
-      --namespace flux-system \
-      --version "$flux_operator_version" \
-      --values "$workdir/flux-instance-values.yaml" \
-      --wait=false
+    install_release ${fluxInstanceHelmRelease} flux-system --wait=false
+
+    echo "Bootstrap complete; Flux will reconcile the cluster asynchronously."
   '';
 }

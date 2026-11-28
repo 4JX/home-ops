@@ -37,9 +37,10 @@
     "enabled": true
   },
 
-  // The built-in Flux manager supports OCIRepository, HelmRelease, and
-  // GitRepository resources. Its default pattern only matches gotk-components;
-  // this repository keeps Flux resources throughout the Kubernetes tree.
+  // The built-in Flux manager supports inline OCI charts in HelmRelease,
+  // standalone sources, and GitRepository resources. Its default pattern only
+  // matches gotk-components; this repository keeps Flux resources throughout
+  // the Kubernetes tree.
   "flux": {
     "managerFilePatterns": ["/^kubernetes/.+\\.ya?ml$/"]
   },

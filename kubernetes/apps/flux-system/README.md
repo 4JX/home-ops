@@ -1,8 +1,17 @@
 # Flux and Flux Operator
 
-Flux Operator installs the Flux controllers. The Flux Instance then syncs the
-public `main` branch from `./kubernetes/apps`; the host bootstrap installs the
-initial Cilium, Operator, and Instance releases before Flux can reconcile them.
+Flux Operator installs the Flux controllers. The Flux Instance syncs the public
+`main` branch through `./kubernetes/flux/cluster`, which reconciles
+`./kubernetes/apps`. The host bootstrap installs the initial Cilium, Operator,
+and Instance releases before Flux can reconcile them.
+
+Chart sources are declared inline in each HelmRelease using
+`spec.chart.kind: OCIRepository`, supported by Flux 2.10 and later. The pinned
+Operator manifest bundle supplies Flux 2.10.1. Bootstrap reads the chart URLs,
+digests, and values from those same HelmReleases.
+
+Flux 2.10 supports Kubernetes 1.35–1.37. The NixOS module uses the consuming
+host's `pkgs.k3s`; check that version before bootstrapping.
 
 ## Documentation
 
@@ -21,6 +30,12 @@ from a runtime-only age private key file:
 ```sh
 sudo home-ops-bootstrap --sops-age-key-file /path/to/home-ops.agekey
 ```
+
+Bootstrap waits for the API, installs Cilium, waits for node readiness, then
+installs the Flux Operator and Instance. Reruns skip each deployed Helm release;
+Flux handles subsequent configuration changes. Supplying the key file also
+creates or updates the Secret on reruns. Without that option, the existing
+Secret must already be present for SOPS decryption to work.
 
 Use two age recipients for encrypted files:
 

@@ -4,11 +4,15 @@ kind: HelmRelease
 metadata:
   name: cilium
 spec:
-  # Resolve the chart from the separately reconciled, pinned OCIRepository.
   # https://fluxcd.io/flux/components/helm/helmreleases/
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: cilium
+    spec:
+      interval: 15m
+      url: oci://quay.io/cilium/charts/cilium
+      ref:
+        tag: 1.19.6
+        digest: sha256:b8d600c542c97dc8652429e12487ecce922d73de9785505457a8f653833e75f9
   install:
     # Cilium owns the CRDs needed by its post-install configuration.
     crds: CreateReplace

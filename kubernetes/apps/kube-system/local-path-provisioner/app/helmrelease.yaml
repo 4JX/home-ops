@@ -4,9 +4,14 @@ kind: HelmRelease
 metadata:
   name: local-path-provisioner
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: local-path-provisioner
+    spec:
+      interval: 15m
+      url: oci://ghcr.io/rancher/local-path-provisioner/charts/local-path-provisioner
+      ref:
+        tag: 0.0.37
+        digest: sha256:81033683ce790e593524b2105945ee0d81bf6608f0c85eb5e0c1082cc74ff03d
   interval: 30m
   # Values: https://github.com/rancher/local-path-provisioner/blob/master/deploy/chart/local-path-provisioner/values.yaml
   values:
