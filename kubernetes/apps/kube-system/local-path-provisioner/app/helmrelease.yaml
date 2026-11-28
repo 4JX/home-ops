@@ -13,7 +13,6 @@ spec:
         tag: 0.0.37
         digest: sha256:81033683ce790e593524b2105945ee0d81bf6608f0c85eb5e0c1082cc74ff03d
   interval: 30m
-  # Values: https://github.com/rancher/local-path-provisioner/blob/master/deploy/chart/local-path-provisioner/values.yaml
   values:
     image:
       repository: docker.io/rancher/local-path-provisioner
@@ -22,14 +21,13 @@ spec:
       repository: ghcr.io/home-operations/busybox
       tag: 1.38.0@sha256:ff88728f0d5fe50a9984f6cc04d7d1185590b628f29ef4e6a3ec8cae7169e0c8
     nodePathMap:
-      # Dynamic claims use the NVMe-backed config filesystem.
+      # Must match the directory created by the NixOS module.
       - node: DEFAULT_PATH_FOR_NON_LISTED_NODES
         paths:
           - /containers/config/kubernetes
     storageClass:
-      # Keep the k3s-compatible StorageClass for existing claims.
-      # https://kubernetes.io/docs/concepts/storage/storage-classes/
       defaultClass: true
       defaultVolumeType: local
       provisionerName: rancher.io/local-path
+      # Deleting a PVC leaves its PV and data for manual recovery or cleanup.
       reclaimPolicy: Retain

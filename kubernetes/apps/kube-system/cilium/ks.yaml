@@ -29,7 +29,6 @@ spec:
       app.kubernetes.io/name: cilium
       app.kubernetes.io/component: config
   dependsOn:
-    # Apply the post-install CRs only after Cilium has created its CRDs.
     - name: cilium
   interval: 1h
   path: ./kubernetes/apps/kube-system/cilium/config

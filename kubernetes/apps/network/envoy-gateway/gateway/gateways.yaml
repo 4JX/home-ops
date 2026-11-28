@@ -4,17 +4,12 @@ kind: Gateway
 metadata:
   name: envoy
 spec:
-  # Select the GatewayClass reconciled by the Envoy Gateway controller.
-  # https://gateway.envoyproxy.io/docs/tasks/traffic/gatewayapi-support/
   gatewayClassName: envoy
   listeners:
-    # https://gateway.envoyproxy.io/v1.8/tasks/traffic/http-routing/
     - name: http
       protocol: HTTP
-      # Plain HTTP is sufficient for the first LAN test; TLS comes later.
       port: 80
       allowedRoutes:
         namespaces:
-          # Applications can attach routes from their own namespaces.
-          # https://gateway-api.sigs.k8s.io/guides/multiple-ns/
+          # Shared entry point: allow HTTPRoutes owned by application namespaces.
           from: All

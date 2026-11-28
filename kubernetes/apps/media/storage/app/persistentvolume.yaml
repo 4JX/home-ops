@@ -4,7 +4,7 @@ kind: PersistentVolume
 metadata:
   name: media
   annotations:
-    # Keep the live disk binding outside normal Flux pruning.
+    # Removing this manifest from Git must not release the shared media binding.
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   # Capacity is binding metadata; local volumes do not enforce a quota.
@@ -13,14 +13,12 @@ spec:
   volumeMode: Filesystem
   accessModes:
     - ReadWriteOnce
-  # Do not delete the existing filesystem if the claim is removed.
+  # Claim deletion leaves a Released PV; rebinding it requires manual handling.
   persistentVolumeReclaimPolicy: Retain
   storageClassName: local-media
   claimRef:
     name: media
     namespace: media
-  # Keep the existing HDD tree on one local filesystem.
-  # https://kubernetes.io/docs/concepts/storage/volumes/#local
   local:
     path: /containers/mediaserver
   nodeAffinity:

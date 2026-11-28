@@ -6,7 +6,7 @@
 }:
 let
   cfg = config.local.home-ops;
-  # K3s allocates node PodCIDRs; Cilium consumes them through Kubernetes IPAM.
+  # Shared by k3s address allocation and the host firewall pod-source rules.
   podCIDR = "10.42.0.0/16";
   kubeconfig = "/etc/rancher/k3s/k3s.yaml";
   bootstrap = pkgs.callPackage ./bootstrap.nix { };
@@ -35,7 +35,6 @@ in
     };
 
     services.k3s = {
-      # NixOS k3s options: https://search.nixos.org/options?channel=unstable&query=services.k3s
       enable = true;
       role = "server";
 
@@ -49,16 +48,13 @@ in
       ];
 
       extraFlags = [
-        # Define the pod address range allocated by K3s.
-        # https://docs.k3s.io/networking/basic-network-options#custom-cni
         "--cluster-cidr=${podCIDR}"
-        # Keep Kubernetes Secret data encrypted in the local datastore.
+        # Encrypt Secrets at rest; API access still permits reading them.
         "--secrets-encryption"
         # Disable k3s networking and policy components replaced by Cilium.
         "--flannel-backend=none"
         "--disable-network-policy"
-        # Cilium provides kube-proxy replacement with eBPF service handling.
-        # https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/
+        # Must match kubeProxyReplacement: true in Cilium's HelmRelease.
         "--disable-kube-proxy"
         # Keep the admin kubeconfig root-owned while sharing group read access.
         "--write-kubeconfig-mode=0640"
@@ -66,13 +62,13 @@ in
       ];
     };
 
-    # Do not start k3s unless both backing filesystems are mounted.
+    # Avoid writing volume data into the root filesystem when a drive is absent.
     systemd.services.k3s.unitConfig.RequiresMountsFor = [
       "/containers/config"
       "/containers/mediaserver"
     ];
 
-    # Dynamic config PVCs are allocated below this NVMe-backed path.
+    # Must match local-path-provisioner's nodePathMap.
     systemd.tmpfiles.rules = [
       "d /containers/config/kubernetes 0755 root root -"
     ];
@@ -93,7 +89,6 @@ in
       yq-go
     ];
 
-    # Allow Cilium pod traffic through the host firewall.
     networking = {
       nftables.enable = true;
       firewall = {
@@ -105,7 +100,7 @@ in
         extraReversePathFilterRules = ''
           # Cilium host devices can receive traffic whose return route differs.
           iifname { "cilium_host", "cilium_net" } accept
-          # Limit the pod exception to Cilium endpoint veths and the pod CIDR.
+          # Endpoint veth names use lxc*; restrict this exception to pod sources.
           iifname "lxc*" ip saddr ${podCIDR} accept
         '';
 

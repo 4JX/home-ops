@@ -5,8 +5,6 @@
   "extends": [
     "config:recommended",
     ":dependencyDashboard",
-    // ":prHourlyLimitNone",
-    // ":prConcurrentLimitNone",
     ":separateMajorReleases",
     "docker:enableMajor",
     "docker:pinDigests",
@@ -24,29 +22,18 @@
   "schedule": ["at any time"],
   "vulnerabilityAlerts": { "enabled": true },
 
-  // "automergeType": "pr",
-  // GitHub handles the merge
-  // "platformAutomerge": true,
-  // close superseded PRs when a newer update exists
-  // "pruneStaleBranches": true,
-  // Controls when Renovate rebases an existing branch
-  // https://docs.renovatebot.com/configuration-options/#rebasewhen
   "rebaseWhen": "auto",
 
   "nix": {
     "enabled": true
   },
 
-  // The built-in Flux manager supports inline OCI charts in HelmRelease,
-  // standalone sources, and GitRepository resources. Its default pattern only
-  // matches gotk-components; this repository keeps Flux resources throughout
-  // the Kubernetes tree.
+  // Flux resources live throughout kubernetes/, outside the manager's default
+  // gotk-components filename pattern.
   "flux": {
     "managerFilePatterns": ["/^kubernetes/.+\\.ya?ml$/"]
   },
 
-  // Append a table in the commit message body describing all updates in the commit
   "commitBodyTable": true,
-  // Create PRs to roll back versions if the current version is not found in the registry.
   "rollbackPrs": true
 }

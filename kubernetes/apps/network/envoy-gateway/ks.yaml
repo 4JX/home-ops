@@ -8,7 +8,6 @@ spec:
     labels:
       app.kubernetes.io/name: envoy-gateway
   dependsOn:
-    # Cilium must provide the LoadBalancer pool before this controller starts.
     - name: cilium-config
       namespace: kube-system
   interval: 1h
@@ -32,7 +31,7 @@ spec:
     labels:
       app.kubernetes.io/name: envoy-gateway
   dependsOn:
-    # Apply the Gateway only after Envoy Gateway's CRDs and controller exist.
+    # Gateway resources cannot be applied until the controller chart installs their CRDs.
     - name: envoy-gateway
   interval: 1h
   path: ./kubernetes/apps/network/envoy-gateway/gateway

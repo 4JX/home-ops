@@ -4,7 +4,6 @@ kind: HelmRelease
 metadata:
   name: cilium
 spec:
-  # https://fluxcd.io/flux/components/helm/helmreleases/
   chart:
     kind: OCIRepository
     spec:
@@ -14,41 +13,37 @@ spec:
         tag: 1.19.6
         digest: sha256:b8d600c542c97dc8652429e12487ecce922d73de9785505457a8f653833e75f9
   install:
-    # Cilium owns the CRDs needed by its post-install configuration.
+    # Helm normally skips updating CRDs that already exist.
     crds: CreateReplace
   interval: 30m
   upgrade:
-    # Keep those CRDs compatible with deliberate chart upgrades.
+    # Apply the chart's CRD definitions along with its controller upgrade.
     crds: CreateReplace
   values:
-    # Chart values: https://docs.cilium.io/en/stable/helm-values/
     cgroup:
       # NixOS already mounts cgroup v2 on the host.
       autoMount:
         enabled: false
       hostRoot: /sys/fs/cgroup
     envoy:
-      # No Cilium L7 proxy features are configured.
+      # HTTP routing uses standalone Envoy Gateway, with no Cilium L7 policies.
       enabled: false
     hubble:
-      # Hubble is not part of the initial cluster surface.
+      # Disable flow observability; it is not required for packet forwarding.
       enabled: false
     ipam:
-      # Use the Kubernetes node PodCIDRs allocated by k3s.
+      # k3s owns address allocation; Cilium consumes each node's PodCIDR.
       mode: kubernetes
-    # The single node exposes the local k3s API to Cilium agents.
+    # Reach the host API before Cilium has brought up ClusterIP forwarding.
     k8sServiceHost: 127.0.0.1
     k8sServicePort: 6443
-    # Replace k3s' kube-proxy.
-    # https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/
+    # Required because the host module disables kube-proxy.
     kubeProxyReplacement: true
     l2announcements:
-      # Advertise LoadBalancer IPs on the LAN with ARP.
-      # https://docs.cilium.io/en/stable/network/l2-announcements/
+      # The IP pool allocates addresses; this enables LAN clients to discover them.
       enabled: true
     operator:
-      # One replica is sufficient for the single-node cluster.
+      # Multiple replicas cannot provide node redundancy on luna.
       replicas: 1
-    # Automatically rolling-restart DaemonSet pods when the Cilium
-    # ConfigMap changes, instead of requiring a manual rollout.
+    # Restart agents on ConfigMap changes so Git updates take effect without a manual rollout.
     rollOutCiliumPods: true

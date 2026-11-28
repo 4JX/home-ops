@@ -4,7 +4,6 @@ kind: HelmRelease
 metadata:
   name: envoy-gateway
 spec:
-  # Chart values: https://gateway.envoyproxy.io/docs/install/gateway-helm-api/
   chart:
     kind: OCIRepository
     spec:
@@ -14,9 +13,9 @@ spec:
         tag: 1.8.3
         digest: sha256:74551245ad0b0608f207e52c9ec3ce96ddd14e7655d12d5005c1c1d03b9d422a
   install:
-    # The controller chart manages its Gateway API CRDs.
+    # Helm normally skips updating CRDs that already exist.
     crds: CreateReplace
   interval: 30m
   upgrade:
-    # Update CRDs when the pinned controller chart changes.
+    # Apply the chart's CRD definitions along with its controller upgrade.
     crds: CreateReplace

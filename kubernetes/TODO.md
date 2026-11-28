@@ -1,42 +1,18 @@
-# Kubernetes Cluster TODO
+# Open configuration decisions
 
-> [!WARNING]
-> **Network Policies** — Both reference repos enforce cluster-wide default-deny
-> egress with `CiliumClusterwideNetworkPolicy`. This becomes critical once
-> multiple namespaces with different trust levels exist. Plan for this before
-> adding untrusted or internet-facing workloads.
+- **Backups and restores:** choose how to back up application config volumes and
+  the k3s datastore, and test a restore. Local volumes and `Retain` policies do
+  not provide backups.
+- **Gateway TLS:** the shared Gateway only listens on HTTP port 80. Choose
+  certificate management and HTTPS routing before sending credentials through it.
+- **Application secrets:** SOPS+age is configured through Flux. Set the cluster
+  recipient in `.sops.yaml` and supply its private key through bootstrap before
+  reconciling encrypted Secrets. Decide whether any workload needs a separate
+  secrets backend when adding that workload.
+- **Network isolation:** no workload NetworkPolicies are declared. Decide which
+  applications need restricted ingress or egress and which connections they need.
+- **Observability:** k3s' bundled Metrics Server provides resource metrics. Choose
+  monitoring, alerting, and log storage according to the workloads being added.
 
-## Next Steps
-
-### Secrets Management
-Add a secrets operator before deploying any application that needs credentials.
-Both reference repos use **external-secrets + 1Password Connect**. Alternatives
-include SOPS+age or Sealed Secrets.
-
-- [ ] Choose a secrets backend
-- [ ] Deploy external-secrets operator
-- [ ] Create a `ClusterSecretStore`
-
-### TLS on the Gateway
-The current Gateway listener is HTTP-only on port 80. Before exposing services
-externally or testing TLS-dependent features:
-
-- [ ] Deploy **cert-manager** with an ACME `ClusterIssuer`
-- [ ] Add an HTTPS listener (port 443) with a `certificateRef`
-- [ ] Add an HTTP→HTTPS redirect `HTTPRoute`
-- [ ] Set `tls.minVersion: "1.2"` in a `ClientTrafficPolicy`
-
-### Observability
-Neither monitoring nor logging is deployed yet. A minimal starting point:
-
-- [ ] Deploy **metrics-server** (enables `kubectl top` and HPA)
-- [ ] Deploy **kube-prometheus-stack** (Prometheus + Alertmanager)
-- [ ] Deploy **Grafana** (operator-based, with Cilium dashboards)
-- [ ] Consider **Victoria Logs** or Loki for log aggregation
-
-### Network Policies
-See the warning at the top. When ready:
-
-- [ ] Create a `CiliumClusterwideNetworkPolicy` for default-deny egress
-- [ ] Create a DNS allowlist policy for `kube-dns`
-- [ ] Add per-namespace or per-app policies as needed
+Component READMEs describe the active configuration and link to its upstream
+documentation.

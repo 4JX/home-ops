@@ -13,16 +13,13 @@ spec:
         tag: 0.64.0
         digest: sha256:28b92bc5df9d58000965e7a5fdbdec2e4ae9b8d8ffac165248eefa0a2cef82a1
   interval: 30m
-  # Bootstrap reads these values before Flux is running.
   values:
     instance:
       distribution:
-        # The operator manifest bundle supplies the Flux controller release.
-        # Flux Instance chart docs: https://fluxoperator.dev/docs/charts/flux-instance/
+        # Bundle selection determines the controller versions allowed by version below.
         artifact: oci://ghcr.io/controlplaneio-fluxcd/flux-operator-manifests:v0.64.0
         version: 2.x
       cluster:
-        # No cluster policies exist yet for the bootstrap controllers.
         networkPolicy: false
       components:
         - source-controller
@@ -30,8 +27,6 @@ spec:
         - helm-controller
         - notification-controller
       sync:
-        # Flux syncs the cluster entrypoint before reconciling the apps tree.
-        # https://fluxcd.io/flux/components/source/gitrepositories/
         kind: GitRepository
         url: https://github.com/4JX/home-ops.git
         ref: refs/heads/main
@@ -39,7 +34,7 @@ spec:
         interval: 1h
       kustomize:
         patches:
-          # Supply the bootstrap-provided age key for SOPS decryption.
+          # Default key for SOPS-enabled Kustomizations without their own secretRef.
           - patch: |-
               - op: add
                 path: /spec/template/spec/containers/0/args/-

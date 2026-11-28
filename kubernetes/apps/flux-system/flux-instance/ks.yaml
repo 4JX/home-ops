@@ -8,12 +8,10 @@ spec:
     labels:
       app.kubernetes.io/name: flux-instance
   dependsOn:
-    # FluxInstance is reconciled by the operator installed first.
     - name: flux-operator
   interval: 1h
   path: ./kubernetes/apps/flux-system/flux-instance/app
-  # Keep the bootstrap lifecycle resource during tree changes.
-  # https://fluxcd.io/flux/components/kustomize/kustomizations/
+  # Removing manifests from Git must not uninstall Flux itself.
   prune: false
   sourceRef:
     kind: GitRepository
@@ -21,5 +19,4 @@ spec:
     namespace: flux-system
   targetNamespace: flux-system
   timeout: 5m
-  # FluxInstance creates the controllers asynchronously.
   wait: false

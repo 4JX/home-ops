@@ -4,7 +4,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: media
   annotations:
-    # Keep the shared claim when application trees are pruned.
+    # Removing this manifest from Git must not unbind applications from their data.
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   accessModes:

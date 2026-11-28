@@ -9,8 +9,7 @@ spec:
       app.kubernetes.io/name: flux-operator
   interval: 1h
   path: ./kubernetes/apps/flux-system/flux-operator/app
-  # Keep the bootstrap controller during tree changes.
-  # https://fluxcd.io/flux/components/kustomize/kustomizations/
+  # Removing manifests from Git must not uninstall the controller managing Flux.
   prune: false
   sourceRef:
     kind: GitRepository

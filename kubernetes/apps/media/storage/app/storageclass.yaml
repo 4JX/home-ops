@@ -4,7 +4,6 @@ kind: StorageClass
 metadata:
   name: local-media
 # This class binds the administrator-provisioned PV; it never creates one.
-# https://kubernetes.io/docs/concepts/storage/storage-classes/
 provisioner: kubernetes.io/no-provisioner
 reclaimPolicy: Retain
 volumeBindingMode: Immediate

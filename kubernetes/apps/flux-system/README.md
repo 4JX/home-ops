@@ -1,56 +1,65 @@
 # Flux and Flux Operator
 
-Flux Operator installs the Flux controllers. The Flux Instance syncs the public
-`main` branch through `./kubernetes/flux/cluster`, which reconciles
-`./kubernetes/apps`. The host bootstrap installs the initial Cilium, Operator,
-and Instance releases before Flux can reconcile them.
+Flux Operator manages controller installation through a FluxInstance. Flux then
+reconciles the public repository's `main` branch, starting at
+`kubernetes/flux/cluster`. Local edits take effect through Git reconciliation
+after they reach that branch.
 
-Chart sources are declared inline in each HelmRelease using
-`spec.chart.kind: OCIRepository`, supported by Flux 2.10 and later. The pinned
-Operator manifest bundle supplies Flux 2.10.1. Bootstrap reads the chart URLs,
-digests, and values from those same HelmReleases.
+Each HelmRelease declares its chart URL, tag, digest, and values. The inline
+`spec.chart.kind: OCIRepository` format requires Flux 2.10 or later. The digest
+selects the immutable chart artifact. For Flux itself, the Instance's
+`distribution.artifact` selects the controller manifest bundle;
+`distribution.version` constrains which Flux version it uses. Renovate groups
+the Operator chart, Instance chart, and bundle updates together.
 
-Flux 2.10 supports Kubernetes 1.35–1.37. The NixOS module uses the consuming
-host's `pkgs.k3s`; check that version before bootstrapping.
+The Operator and Instance Kustomizations have pruning disabled: deleting their
+manifests from Git does not uninstall them. Neither waits for managed-resource
+health checks. Chart-generated network policies are disabled for both.
 
-## Documentation
+## Bootstrap
 
-- [Flux documentation](https://fluxcd.io/flux/)
-- [Flux Kustomization reference](https://fluxcd.io/flux/components/kustomize/kustomizations/)
-- [Flux HelmRelease guide](https://fluxcd.io/flux/components/helm/helmreleases/)
-- [Flux Operator project](https://github.com/controlplaneio-fluxcd/flux-operator)
-- [Flux Operator documentation](https://fluxcd.control-plane.io/operator/)
-
-## SOPS age decryption
-
-Flux is configured to use the `sops-age` Secret in `flux-system` as its global
-age decryption key. The Secret is intentionally not stored in Git. Bootstrap it
-from a runtime-only age private key file:
+After activating the [host module](../../../nix/), run:
 
 ```sh
 sudo home-ops-bootstrap --sops-age-key-file /path/to/home-ops.agekey
 ```
 
 Bootstrap waits for the API, installs Cilium, waits for node readiness, then
-installs the Flux Operator and Instance. Reruns skip each deployed Helm release;
-Flux handles subsequent configuration changes. Supplying the key file also
-creates or updates the Secret on reruns. Without that option, the existing
-Secret must already be present for SOPS decryption to work.
+installs the Operator and Instance. It reads chart references and values from
+the same HelmReleases Flux manages. Reruns skip each deployed Helm release;
+subsequent release changes belong in Git. Completion means the initial releases
+were installed, while Flux continues reconciling asynchronously.
 
-Use two age recipients for encrypted files:
+The key-file option creates or updates the `sops-age` Secret in `flux-system`,
+including on reruns. Omit it when the Secret already exists. Bootstrap does not
+verify that all Flux reconciliations or SOPS decryptions have succeeded.
 
-- your personal age public key, so you can edit secrets locally;
-- a dedicated cluster age public key, whose private key is supplied only to
-  bootstrap and stored in the cluster Secret.
+## Secrets
 
-Generate the dedicated identity outside the repository, then copy only its
-public recipient into `.sops.yaml`:
+The `sops-age` Secret supplies the controller's default age key. `cluster-apps`
+enables SOPS decryption on child Kustomizations, so they do not each need a
+Secret reference. A Kustomization's explicit `decryption.secretRef` overrides
+that default.
+
+The repository's `.sops.yaml` encrypts `data` and `stringData` in
+`kubernetes/**/*.sops.yaml` files to two recipients: the personal identity for
+local editing and the cluster identity for Flux. Generate the cluster identity
+outside the repository and set its public recipient in `.sops.yaml`:
 
 ```sh
 age-keygen -o /secure/path/home-ops.agekey
 age-keygen -y /secure/path/home-ops.agekey
 ```
 
-The repository-level `.sops.yaml` contains the encryption policy skeleton. Keep
-private keys outside the repository and replace its cluster-recipient placeholder
-before encrypting any Kubernetes Secret.
+Supply the matching private key through bootstrap. Keep it outside Git and
+retain a recoverable copy; the public recipient alone cannot decrypt data.
+Encrypted manifests must also be included in their component's
+`kustomization.yaml` to be reconciled.
+
+## Documentation
+
+- [Flux Instance chart and distribution settings](https://fluxoperator.dev/docs/charts/flux-instance/)
+- [Flux Operator configuration](https://fluxoperator.dev/docs/)
+- [HelmRelease chart sources and lifecycle](https://fluxcd.io/flux/components/helm/helmreleases/)
+- [Kustomization pruning, health checks, and decryption](https://fluxcd.io/flux/components/kustomize/kustomizations/)
+- [SOPS with Flux](https://fluxcd.io/flux/guides/mozilla-sops/)

@@ -7,8 +7,7 @@
 }:
 let
   kubeconfig = "/etc/rancher/k3s/k3s.yaml";
-  # Read bootstrap values from the manifests Flux will later reconcile.
-  # Flux Instance chart docs: https://fluxoperator.dev/docs/charts/flux-instance/
+  # Bootstrap and Flux must use the same chart artifacts and values.
   ciliumHelmRelease = ../kubernetes/apps/kube-system/cilium/app/helmrelease.yaml;
   fluxOperatorHelmRelease = ../kubernetes/apps/flux-system/flux-operator/app/helmrelease.yaml;
   fluxInstanceHelmRelease = ../kubernetes/apps/flux-system/flux-instance/app/helmrelease.yaml;
@@ -89,13 +88,12 @@ writeShellApplication {
       shift 2
       release="$(yq --unwrapScalar '.metadata.name' "$manifest")"
 
-      # Leave each deployed release under Flux's control, including partial reruns.
+      # Reapplying bootstrap values could overwrite a release already managed by Flux.
       if release_is_deployed "$release" "$namespace"; then
         echo "$namespace/$release is already deployed; skipping"
         return 0
       fi
 
-      # Install the same immutable chart and values Flux will reconcile.
       chart="$(yq --unwrapScalar '.spec.chart.spec | .url + "@" + .ref.digest' "$manifest")"
       values="$workdir/$release-values.yaml"
       yq '.spec.values // {}' "$manifest" > "$values"

@@ -14,8 +14,6 @@ spec:
         digest: sha256:bfa2e5544943ae2430874f6cb3a25609c83e950207d34987b81b867a31503ca3
   interval: 30m
   values:
-    # Leave network policy disabled until the initial controller rollout works.
-    # Flux Operator chart docs: https://fluxoperator.dev/docs/charts/flux-operator/
     web:
       networkPolicy:
         create: false
