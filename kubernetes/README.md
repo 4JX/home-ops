@@ -2,7 +2,7 @@
 
 Flux reconciles `./kubernetes/apps` after the host bootstrap installs Cilium and
 Flux. The tree contains the cluster infrastructure, the Gateway API entry
-point, a Podinfo request-path check, and local storage examples.
+point, and local application and media storage.
 
 ## Documentation
 

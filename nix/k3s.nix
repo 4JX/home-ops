@@ -6,21 +6,8 @@
 }:
 let
   cfg = config.local.home-ops;
-  ciliumHelmRelease = ../kubernetes/apps/kube-system/cilium/app/helmrelease.yaml;
-  # Keep K3s' cluster CIDR in sync with Cilium's Helm values.
-  podCIDR =
-    let
-      lines = pkgs.lib.splitString "\n" (builtins.readFile ciliumHelmRelease);
-      candidates = builtins.filter (
-        line:
-        builtins.match "^[[:space:]]*ipv4NativeRoutingCIDR:[[:space:]]*[^[:space:]#]+[[:space:]]*$" line
-        != null
-      ) lines;
-    in
-    if builtins.length candidates != 1 then
-      throw "home-ops: expected exactly one ipv4NativeRoutingCIDR in ${toString ciliumHelmRelease}"
-    else
-      builtins.elemAt (builtins.match "^[[:space:]]*ipv4NativeRoutingCIDR:[[:space:]]*([^[:space:]#]+)[[:space:]]*$" (builtins.head candidates)) 0;
+  # K3s allocates node PodCIDRs; Cilium consumes them through Kubernetes IPAM.
+  podCIDR = "10.42.0.0/16";
   kubeconfig = "/etc/rancher/k3s/k3s.yaml";
   bootstrap = pkgs.callPackage ./bootstrap.nix { };
 in
@@ -62,7 +49,7 @@ in
       ];
 
       extraFlags = [
-        # Cilium supplies the CNI and uses the same pod CIDR for native routing.
+        # Define the pod address range allocated by K3s.
         # https://docs.k3s.io/networking/basic-network-options#custom-cni
         "--cluster-cidr=${podCIDR}"
         # Keep Kubernetes Secret data encrypted in the local datastore.
@@ -106,7 +93,7 @@ in
       yq-go
     ];
 
-    # Native Cilium routing needs exceptions to strict reverse-path filtering.
+    # Allow Cilium pod traffic through the host firewall.
     networking = {
       nftables.enable = true;
       firewall = {

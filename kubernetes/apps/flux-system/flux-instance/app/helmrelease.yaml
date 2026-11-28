@@ -25,8 +25,7 @@ spec:
         - helm-controller
         - notification-controller
       sync:
-        # Flux syncs the cluster entrypoint, which injects HelmRelease defaults
-        # before reconciling the apps tree.
+        # Flux syncs the cluster entrypoint before reconciling the apps tree.
         # https://fluxcd.io/flux/components/source/gitrepositories/
         kind: GitRepository
         url: https://github.com/4JX/home-ops.git
@@ -34,58 +33,9 @@ spec:
         path: ./kubernetes/flux/cluster
         interval: 1h
       commonMetadata:
-        labels:
-          app.kubernetes.io/name: flux
       kustomize:
-        # Tune controller behavior for the small, dependency-heavy bootstrap.
-        # Controller configuration: https://fluxoperator.dev/docs/instance/controllers/
         patches:
-          # Keep independent reconciliations moving while dependencies settle.
-          - patch: |-
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --concurrent=10
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --requeue-dependency=5s
-            target:
-              kind: Deployment
-              name: (kustomize-controller|helm-controller|source-controller)
-          # Leave rendering headroom for Helm and Kustomize output.
-          - patch: |-
-              apiVersion: apps/v1
-              kind: Deployment
-              metadata:
-                name: all
-              spec:
-                template:
-                  spec:
-                    containers:
-                      - name: manager
-                        resources:
-                          limits:
-                            memory: 2Gi
-            target:
-              kind: Deployment
-              name: (kustomize-controller|helm-controller|source-controller)
-          # Treat pinned chart tags as stable instead of tracking digest moves.
-          - patch: |-
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --feature-gates=DisableChartDigestTracking=true
-            target:
-              kind: Deployment
-              name: helm-controller
-          # Cancel health checks made obsolete by a newer Git revision.
-          - patch: |-
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --feature-gates=CancelHealthCheckOnNewRevision=true
-            target:
-              kind: Deployment
-              name: kustomize-controller
-          # Let every Flux Kustomization decrypt SOPS age-encrypted Secrets
-          # using the bootstrap-provided key in flux-system.
+          # Supply the bootstrap-provided age key for SOPS decryption.
           - patch: |-
               - op: add
                 path: /spec/template/spec/containers/0/args/-
@@ -93,45 +43,3 @@ spec:
             target:
               kind: Deployment
               name: kustomize-controller
-          # Build kustomizations in memory instead of writing to disk.
-          - patch: |-
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --concurrent=20
-              - op: replace
-                path: /spec/template/spec/volumes/0
-                value:
-                  name: temp
-                  emptyDir:
-                    medium: Memory
-            target:
-              kind: Deployment
-              name: kustomize-controller
-          # Cache Helm chart downloads between reconciliation cycles.
-          - patch: |-
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --helm-cache-max-size=10
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --helm-cache-ttl=60m
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --helm-cache-purge-interval=5m
-            target:
-              kind: Deployment
-              name: source-controller
-          # Gracefully shed load when the helm-controller approaches OOM.
-          - patch: |-
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --feature-gates=OOMWatch=true
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --oom-watch-memory-threshold=95
-              - op: add
-                path: /spec/template/spec/containers/0/args/-
-                value: --oom-watch-interval=500ms
-            target:
-              kind: Deployment
-              name: helm-controller

@@ -4,9 +4,6 @@ kind: Kustomization
 metadata:
   name: media-storage
 spec:
-  commonMetadata:
-    labels:
-      app.kubernetes.io/name: media-storage
   interval: 1h
   path: ./kubernetes/apps/media/storage/app
   prune: true

@@ -8,7 +8,6 @@ spec:
   # https://gateway.envoyproxy.io/docs/tasks/traffic/gatewayapi-support/
   gatewayClassName: envoy
   listeners:
-    # The listener name is referenced by Podinfo's HTTPRoute sectionName.
     # https://gateway.envoyproxy.io/v1.8/tasks/traffic/http-routing/
     - name: http
       protocol: HTTP
@@ -16,6 +15,6 @@ spec:
       port: 80
       allowedRoutes:
         namespaces:
-          # Podinfo lives in test while this Gateway lives in network.
+          # Applications can attach routes from their own namespaces.
           # https://gateway-api.sigs.k8s.io/guides/multiple-ns/
           from: All

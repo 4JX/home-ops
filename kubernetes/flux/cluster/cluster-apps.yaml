@@ -14,9 +14,7 @@ spec:
     namespace: flux-system
   wait: false
   patches:
-    - # Inject HelmRelease remediation defaults into every child Kustomization.
-      # Failed upgrades will be rolled back and retried automatically.
-      # https://fluxcd.io/flux/components/helm/helmreleases/#configuring-failure-handling
+    - # Enable SOPS decryption in each child Kustomization.
       patch: |-
         apiVersion: kustomize.toolkit.fluxcd.io/v1
         kind: Kustomization
@@ -24,32 +22,7 @@ spec:
           name: _
         spec:
           decryption:
-            # Opt every child Kustomization into SOPS decryption;
-            # kustomize-controller supplies the global age key.
             provider: sops
-          patches:
-            - patch: |-
-                apiVersion: helm.toolkit.fluxcd.io/v2
-                kind: HelmRelease
-                metadata:
-                  name: _
-                spec:
-                  install:
-                    crds: CreateReplace
-                  rollback:
-                    cleanupOnFail: true
-                  timeout: 10m
-                  upgrade:
-                    cleanupOnFail: true
-                    crds: CreateReplace
-                    strategy:
-                      name: RemediateOnFailure
-                    remediation:
-                      remediateLastFailure: true
-                      retries: 2
-              target:
-                group: helm.toolkit.fluxcd.io
-                kind: HelmRelease
       target:
         group: kustomize.toolkit.fluxcd.io
         kind: Kustomization

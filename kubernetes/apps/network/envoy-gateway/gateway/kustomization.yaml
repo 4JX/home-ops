@@ -5,5 +5,3 @@ resources:
   - ./envoyproxy.yaml
   - ./gatewayclass.yaml
   - ./gateways.yaml
-  - ./backend-traffic-policy.yaml
-  - ./client-traffic-policy.yaml
