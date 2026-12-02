@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: external-dns
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      url: oci://ghcr.io/home-operations/charts-mirror/external-dns
+      ref:
+        tag: 1.21.1
+        digest: sha256:ce2e532b5d2d61b676fb01e04343d1f3433e752c90580a75a853aba6ac72b3aa
+  interval: 30m
+  values:
+    provider:
+      name: cloudflare
+    env:
+      - name: CF_API_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: external-dns-cloudflare
+            key: api-token
+    # Cloudflare zone discovery needs the zone name, not just the app hostname.
+    domainFilters:
+      - ${BASE_DOMAIN}
+    # Only explicitly opted-in HTTPRoutes publish DNS records.
+    annotationFilter: external-dns.home-ops/enabled=true
+    sources:
+      - gateway-httproute
+    extraArgs:
+      - --gateway-name=envoy-external
+      - --gateway-namespace=network
+    # DNS-only: Cloudflare's public proxy cannot connect to a private LAN IP.
+    policy: upsert-only
+    registry: txt
+    txtOwnerId: home-ops-luna
+    txtPrefix: k8s.home-ops.
+    triggerLoopOnEvent: true
+    deploymentAnnotations:
+      secret.reloader.stakater.com/reload: external-dns-cloudflare

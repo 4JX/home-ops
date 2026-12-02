@@ -1,16 +1,24 @@
 # Envoy Gateway and Gateway API
 
-Envoy Gateway is the controller; the `envoy` Gateway creates the proxy Service
+Envoy Gateway is the controller; the `envoy-external` Gateway creates the proxy Service
 and pods that handle application traffic. Its `GatewayClass` selects the
 controller and references the `EnvoyProxy` settings for that proxy.
 
 Cilium's single-address LoadBalancer pool supplies `192.168.1.120`. The Gateway
-has an HTTP listener on port 80, without TLS termination or an authentication
-gate. DNS records and public forwarding are configured outside this directory.
+has HTTP and HTTPS listeners on ports 80 and 443. Cert-manager supplies the
+`base-domain-tls` Secret for HTTPS through the separate [certificates](../certificates/)
+reconciliation; there is no authentication gate. Gateway configuration waits for
+that certificate to be Ready. Issuer configuration starts suspended until the
+encrypted domain and credentials are configured. See the
+[Cloudflare proof of concept](../../default/podinfo/) for configuration and activation.
+Public forwarding is configured outside this directory.
 
-Applications attach HTTPRoutes to `network/envoy`. The listener accepts routes
-from all namespaces; a route in another namespace must set its parent's
-`namespace: network`. Each route supplies its own hostname and backend Service.
+Applications attach HTTPRoutes to the `https` listener of
+`network/envoy-external`. This listener accepts routes from all namespaces; a
+route in another namespace must set its parent's `namespace: network`. Each
+route supplies its own hostname and backend Service. The HTTP listener accepts
+routes from `network` only and has a shared, hostname-independent 301 redirect
+to HTTPS on port 443, preserving the request hostname, path and query.
 
 The EnvoyProxy sets `externalTrafficPolicy: Cluster` for compatibility with
 Cilium L2 announcements. Helm installs and upgrades the chart's CRDs through

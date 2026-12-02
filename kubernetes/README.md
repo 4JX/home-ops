@@ -14,6 +14,15 @@ its Kustomizations use to apply the application's resources.
 | [Envoy Gateway](apps/network/envoy-gateway/) | Shared HTTP entry point for application routes |
 | [Flux](apps/flux-system/) | Git reconciliation, Helm releases, SOPS decryption |
 | [Reloader](apps/kube-system/reloader/) | Restart opted-in workloads when their Secrets or ConfigMaps change |
+| [cert-manager](apps/cert-manager/) | Certificate issuance and renewal through Cloudflare DNS-01 |
+| [Certificates](apps/network/certificates/) | Shared certificate for the base domain and its wildcard |
+| [ExternalDNS](apps/network/external-dns/) | Cloudflare records for opted-in Gateway routes |
+
+The [Podinfo proof of concept](apps/default/podinfo/) connects DNS, TLS and HTTP
+routing. Its issuer configuration and ExternalDNS start suspended until the
+encrypted base domain and placeholder tokens are configured. Shared settings
+live in one [SOPS-encrypted source](apps/flux-system/cluster-settings/app/base/secret.sops.yaml);
+application manifests reference `${BASE_DOMAIN}`.
 
 In each component, `ks.yaml` defines Flux reconciliation and `app/` contains
 resources to apply. A `kustomization.yaml` lists files for Kustomize to build;

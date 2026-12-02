@@ -77,6 +77,28 @@ retain a recoverable copy; the public recipient alone cannot decrypt data.
 Encrypted manifests must also be included in their component's
 `kustomization.yaml` to be reconciled.
 
+## Encrypted cluster settings
+
+`cluster-settings/app/base/secret.sops.yaml` is the single source for shared
+settings such as `BASE_DOMAIN`. Edit it with SOPS; its committed domain is an
+encrypted example value. The `cluster-settings` Kustomization decrypts and
+applies copies in `cert-manager`, `network` and `default` using namespace overlays.
+It has no substitutions or dependencies on its consumers, so it can run first.
+
+Each application Kustomization that uses shared settings explicitly declares
+`postBuild.substituteFrom` referencing its namespace's `cluster-settings` Secret,
+and a dependency on `flux-system/cluster-settings` in its `ks.yaml`.
+Flux only supports same-namespace substitution references; the overlays avoid
+duplicating the encrypted source while satisfying that requirement. When adding
+a consumer namespace, add a namespace overlay to the settings app too.
+
+Secret changes trigger consumer reconciliation through the
+`reconcile.fluxcd.io/watch: Enabled` label. Missing settings Secrets fail
+reconciliation, and strict substitution rejects undefined variable names.
+The root and settings reconciliations do not read these settings, avoiding a
+circular dependency. The domain remains visible in rendered cluster resources,
+DNS and certificate-transparency logs; encryption keeps its source private in Git.
+
 ## Source watcher recovery
 
 If source-watcher cannot produce artifacts, temporarily change the Operator and

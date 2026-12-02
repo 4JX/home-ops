@@ -32,8 +32,14 @@ spec:
   dependsOn:
     # Gateway resources cannot be applied until the controller chart installs their CRDs.
     - name: envoy-gateway
+    # Apply the HTTPS listener after cert-manager has created its TLS Secret.
+    - name: certificates
   interval: 1h
   path: ./kubernetes/apps/network/envoy-gateway/gateway
+  healthCheckExprs:
+    - apiVersion: gateway.networking.k8s.io/v1
+      kind: Gateway
+      current: status.conditions.exists(c, c.type == 'Programmed' && c.status == 'True')
   prune: true
   sourceRef:
     kind: ExternalArtifact

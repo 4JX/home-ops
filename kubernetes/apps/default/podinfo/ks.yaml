@@ -1,0 +1,24 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: podinfo
+spec:
+  dependsOn:
+    - name: envoy-gateway-gateway
+      namespace: network
+    - name: cluster-settings
+      namespace: flux-system
+  interval: 1h
+  path: ./kubernetes/apps/default/podinfo/app
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-settings
+        optional: false
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: podinfo
+  targetNamespace: default
+  timeout: 5m
+  wait: true

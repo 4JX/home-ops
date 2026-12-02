@@ -1,0 +1,44 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cert-manager
+spec:
+  interval: 1h
+  path: ./kubernetes/apps/cert-manager/cert-manager/app
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: cert-manager
+  targetNamespace: cert-manager
+  timeout: 5m
+  wait: true
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cert-manager-config
+spec:
+  # Configure the encrypted base domain and token before enabling issuance.
+  suspend: true
+  dependsOn:
+    - name: cert-manager
+    - name: cluster-settings
+      namespace: flux-system
+  interval: 1h
+  path: ./kubernetes/apps/cert-manager/cert-manager/config
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-settings
+        optional: false
+  healthCheckExprs:
+    - apiVersion: cert-manager.io/v1
+      kind: ClusterIssuer
+      current: status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: cert-manager
+  targetNamespace: cert-manager
+  timeout: 5m
+  wait: true
