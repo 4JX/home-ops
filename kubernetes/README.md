@@ -1,6 +1,7 @@
 # Kubernetes
 
-The [NixOS module](../nix/) runs k3s and supplies the bootstrap command.
+The [NixOS module](../nix/) runs k3s and supplies the tools for
+[checkout-based bootstrap](../bootstrap/).
 [Flux](apps/flux-system/) reconciles the repository's `main` branch directly at
 `apps/`. The root applies namespaces, an ArtifactGenerator and application
 Kustomizations. Source-watcher produces an artifact for each application, which

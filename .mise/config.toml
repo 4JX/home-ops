@@ -1,0 +1,11 @@
+min_version = "2026.10.17"
+monorepo_root = true
+
+[task_config]
+shell = "bash -euo pipefail -c"
+
+[monorepo]
+config_roots = ["bootstrap"]
+
+[settings]
+task.quiet = true

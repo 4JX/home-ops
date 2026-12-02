@@ -17,7 +17,15 @@
         { pkgs, ... }:
         {
           devShells.default = pkgs.mkShell {
-            packages = [ (pkgs.callPackage ./flate.nix { }) ];
+            packages = [
+              (pkgs.callPackage ./flate.nix { })
+              pkgs.helmfile
+              pkgs.kubectl
+              pkgs.kubernetes-helm
+              pkgs.mise
+              pkgs.sops
+              pkgs.yq-go
+            ];
           };
         };
 

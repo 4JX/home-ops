@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://json.schemastore.org/helmfile
+helmDefaults:
+  createNamespace: true
+  wait: true
+  waitForJobs: true
+  timeout: 300
+bases:
+  - ./default.yaml
+defaultInherit: default
+releases:
+  - name: cilium
+    namespace: kube-system
+    timeout: 600
+  - name: flux-operator
+    namespace: flux-system
+    needs:
+      - kube-system/cilium
+    hooks:
+      - events: [presync]
+        command: kubectl
+        args:
+          - wait
+          - node
+          - --all
+          - --for=condition=Ready
+          - --timeout=5m
+        showlogs: true
+  - name: flux-instance
+    namespace: flux-system
+    labels:
+      path: flux-operator/instance
+    needs:
+      - flux-system/flux-operator
+    # The FluxInstance starts the Flux controllers asynchronously.
+    wait: false
+    waitForJobs: false
+    hooks:
+      - events: [presync]
+        command: kubectl
+        args:
+          - wait
+          - --for=condition=Established
+          - crd/fluxinstances.fluxcd.controlplane.io
+          - --timeout=2m
+        showlogs: true

@@ -1,0 +1,43 @@
+[tasks.cluster]
+description = "Bootstrap Cilium and Flux on an existing k3s server"
+run = [
+  { task = ":api-ready" },
+  { task = ":base" },
+  { task = ":apps" },
+]
+
+[tasks.api-ready]
+hide = true
+run = '''
+echo "Waiting for the Kubernetes API..."
+deadline=$((SECONDS + 120))
+until kubectl get --raw=/readyz --request-timeout=5s >/dev/null 2>&1; do
+    if ((SECONDS >= deadline)); then
+        echo "Kubernetes API did not become ready within 2 minutes" >&2
+        exit 1
+    fi
+    sleep 2
+done
+'''
+
+[tasks.base]
+hide = true
+run = '''
+kubectl apply --filename ../kubernetes/apps/flux-system/namespace.yaml
+if [[ -n "${SOPS_AGE_KEY_FILE:-}" ]]; then
+    kubectl create secret generic sops-age \
+        --namespace flux-system \
+        --from-file=identity.agekey="$SOPS_AGE_KEY_FILE" \
+        --dry-run=client \
+        --output yaml \
+        | kubectl apply --filename -
+fi
+if ! kubectl get secret sops-age --namespace flux-system >/dev/null 2>&1; then
+    echo "Missing flux-system/sops-age; set SOPS_AGE_KEY_FILE to the cluster age key path" >&2
+    exit 1
+fi
+'''
+
+[tasks.apps]
+hide = true
+run = "helmfile --file helmfile/apps.yaml sync --hide-notes"

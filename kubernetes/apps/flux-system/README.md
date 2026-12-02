@@ -39,20 +39,26 @@ health checks. Chart-generated network policies are disabled for both.
 
 ## Bootstrap
 
-After activating the [host module](../../../nix/), run:
+After activating the [host module](../../../nix/), run from a current checkout
+with the k3s kubeconfig selected:
 
 ```sh
-sudo home-ops-bootstrap --sops-age-key-file /path/to/home-ops.agekey
+SOPS_AGE_KEY_FILE=/path/to/home-ops.agekey mise run //bootstrap:cluster
 ```
 
-Bootstrap waits for the API, installs Cilium, waits for node readiness, then
-installs the Operator and Instance. It reads chart references and values from
-the same HelmReleases Flux manages. Reruns skip each deployed Helm release;
-subsequent release changes belong in Git. Completion means the initial releases
+Mise waits for the API, applies the Flux namespace and ensures its SOPS key
+exists, then runs the [bootstrap Helmfile](../../../bootstrap/helmfile/apps.yaml).
+Helmfile's dependency graph installs Cilium, waits for node readiness before the
+Operator, and waits for the FluxInstance CRD before installing the Instance.
+Its templates read chart digests and values from the same HelmReleases Flux
+manages, using the current checkout directly. Like the reference setup, reruns
+reapply the releases through `helmfile sync`. Routine changes belong in Git and
+Flux. Completion means the initial releases
 were installed, while Flux continues reconciling asynchronously.
 
-The key-file option creates or updates the `sops-age` Secret in `flux-system`,
-including on reruns. Omit it when the Secret already exists. Bootstrap does not
+The `SOPS_AGE_KEY_FILE` variable creates or updates the `sops-age` Secret in
+`flux-system`, including on reruns. Omit it when the Secret already exists; bootstrap fails
+early if no key Secret is available. Bootstrap does not
 verify that all Flux reconciliations or SOPS decryptions have succeeded.
 
 ## Secrets

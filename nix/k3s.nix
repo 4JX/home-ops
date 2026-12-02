@@ -9,7 +9,6 @@ let
   # Shared by k3s address allocation and the host firewall pod-source rules.
   podCIDR = "10.42.0.0/16";
   kubeconfig = "/etc/rancher/k3s/k3s.yaml";
-  bootstrap = pkgs.callPackage ./bootstrap.nix { };
 in
 {
   options.local.home-ops = {
@@ -79,9 +78,10 @@ in
       k3s
       kubectl
       kubernetes-helm
+      helmfile
+      mise
       cilium-cli
       fluxcd
-      bootstrap
       k9s
       age
       jq
