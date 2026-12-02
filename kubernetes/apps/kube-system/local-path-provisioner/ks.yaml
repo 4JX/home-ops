@@ -13,9 +13,8 @@ spec:
   path: ./kubernetes/apps/kube-system/local-path-provisioner/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: local-path-provisioner
   targetNamespace: kube-system
   timeout: 5m
   wait: true

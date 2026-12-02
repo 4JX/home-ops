@@ -10,7 +10,7 @@ let
   # Bootstrap and Flux must use the same chart artifacts and values.
   ciliumHelmRelease = ../kubernetes/apps/kube-system/cilium/app/helmrelease.yaml;
   fluxOperatorHelmRelease = ../kubernetes/apps/flux-system/flux-operator/app/helmrelease.yaml;
-  fluxInstanceHelmRelease = ../kubernetes/apps/flux-system/flux-instance/app/helmrelease.yaml;
+  fluxInstanceHelmRelease = ../kubernetes/apps/flux-system/flux-operator/instance/helmrelease.yaml;
 in
 writeShellApplication {
   name = "home-ops-bootstrap";

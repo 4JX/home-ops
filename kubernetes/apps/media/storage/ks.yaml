@@ -8,9 +8,8 @@ spec:
   path: ./kubernetes/apps/media/storage/app
   prune: true
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: storage
   targetNamespace: media
   timeout: 5m
   wait: true

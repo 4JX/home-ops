@@ -2,8 +2,29 @@
 
 Flux Operator manages controller installation through a FluxInstance. Flux then
 reconciles the public repository's `main` branch, starting at
-`kubernetes/flux/cluster`. Local edits take effect through Git reconciliation
-after they reach that branch.
+`kubernetes/apps`. Local edits take effect through Git reconciliation after they
+reach that branch. The Instance uses the `medium` controller size preset.
+
+## Application artifacts
+
+The root Kustomization reads the `flux-system` GitRepository and applies
+namespaces, the `apps` ArtifactGenerator and application Kustomizations.
+Source-watcher generates an ExternalArtifact for every
+`kubernetes/apps/<namespace>/<app>` directory. Each artifact is named after the
+directory and lives in the application's namespace. For example, the
+`media-storage` Kustomization reads the `storage` artifact in `media`.
+
+Artifacts preserve repository paths and include shared `kubernetes/components`
+when that directory exists. Unrelated application edits do not change another
+app's artifact content; shared component edits can affect all artifacts. Child
+Kustomizations retry failures every two minutes and still reconcile on their
+normal intervals. Separate artifacts have separate revisions, so dependencies
+must express readiness rather than assume every app applies the same Git commit.
+
+The Operator and Instance share the `flux-operator` artifact. Their HelmReleases
+are under `flux-operator/app` and `flux-operator/instance`, respectively.
+
+## Chart sources
 
 Each HelmRelease declares its chart URL, tag, digest, and values. The inline
 `spec.chart.kind: OCIRepository` format requires Flux 2.10 or later. The digest
@@ -36,10 +57,10 @@ verify that all Flux reconciliations or SOPS decryptions have succeeded.
 
 ## Secrets
 
-The `sops-age` Secret supplies the controller's default age key. `cluster-apps`
-enables SOPS decryption on child Kustomizations, so they do not each need a
-Secret reference. A Kustomization's explicit `decryption.secretRef` overrides
-that default.
+The `sops-age` Secret supplies the controller's default age key. The Instance
+enables SOPS decryption on the root Kustomization and patches its children to
+enable it too, so they do not each need a Secret reference. A Kustomization's
+explicit `decryption.secretRef` overrides that default.
 
 The repository's `.sops.yaml` encrypts `data` and `stringData` in
 `kubernetes/**/*.sops.yaml` files to two recipients: the personal identity for
@@ -56,8 +77,24 @@ retain a recoverable copy; the public recipient alone cannot decrypt data.
 Encrypted manifests must also be included in their component's
 `kustomization.yaml` to be reconciled.
 
+## Source watcher recovery
+
+If source-watcher cannot produce artifacts, temporarily change the Operator and
+Instance Kustomizations to read the GitRepository so they can apply a repair:
+
+```sh
+kubectl -n flux-system patch kustomization flux-operator --type=merge \
+  -p '{"spec":{"sourceRef":{"kind":"GitRepository","name":"flux-system","namespace":"flux-system"}}}'
+kubectl -n flux-system patch kustomization flux-instance --type=merge \
+  -p '{"spec":{"sourceRef":{"kind":"GitRepository","name":"flux-system","namespace":"flux-system"}}}'
+```
+
+Reconcile those Kustomizations after the repair reaches Git. The root continues
+to read Git and restores their artifact references on its next reconciliation.
+
 ## Documentation
 
+- [ArtifactGenerator source decomposition](https://fluxcd.io/flux/components/source/artifactgenerators/)
 - [Flux Instance chart and distribution settings](https://fluxoperator.dev/docs/charts/flux-instance/)
 - [Flux Operator configuration](https://fluxoperator.dev/docs/)
 - [HelmRelease chart sources and lifecycle](https://fluxcd.io/flux/components/helm/helmreleases/)

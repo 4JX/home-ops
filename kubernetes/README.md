@@ -1,9 +1,10 @@
 # Kubernetes
 
 The [NixOS module](../nix/) runs k3s and supplies the bootstrap command.
-[Flux](apps/flux-system/) then reconciles the repository's `main` branch:
-`flux/cluster` applies `cluster-apps`, which applies `apps/` and its component
-Kustomizations.
+[Flux](apps/flux-system/) reconciles the repository's `main` branch directly at
+`apps/`. The root applies namespaces, an ArtifactGenerator and application
+Kustomizations. Source-watcher produces an artifact for each application, which
+its Kustomizations use to apply the application's resources.
 
 | Configuration | Responsibility |
 | --- | --- |
@@ -12,6 +13,7 @@ Kustomizations.
 | [Media storage](apps/media/storage/) | Static claim for the HDD on `luna` |
 | [Envoy Gateway](apps/network/envoy-gateway/) | Shared HTTP entry point for application routes |
 | [Flux](apps/flux-system/) | Git reconciliation, Helm releases, SOPS decryption |
+| [Reloader](apps/kube-system/reloader/) | Restart opted-in workloads when their Secrets or ConfigMaps change |
 
 In each component, `ks.yaml` defines Flux reconciliation and `app/` contains
 resources to apply. A `kustomization.yaml` lists files for Kustomize to build;
@@ -26,6 +28,7 @@ adding workloads.
 
 ## Documentation
 
+- [Reference repository evolution and adoption backlog](../docs/research/2026-12-01-reference-evolution.md)
 - [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
 - [Flux Kustomization: dependencies and health checks](https://fluxcd.io/flux/components/kustomize/kustomizations/)
 - [Kustomize reference](https://kubectl.docs.kubernetes.io/references/kustomize/)

@@ -21,19 +21,46 @@ spec:
         version: 2.x
       cluster:
         networkPolicy: false
+        size: medium
       components:
         - source-controller
         - kustomize-controller
         - helm-controller
         - notification-controller
+        - source-watcher
       sync:
         kind: GitRepository
         url: https://github.com/4JX/home-ops.git
         ref: refs/heads/main
-        path: ./kubernetes/flux/cluster
+        path: ./kubernetes/apps
         interval: 1h
       kustomize:
         patches:
+          # Decrypt the root and apply common defaults to its child Kustomizations.
+          - patch: |-
+              - op: add
+                path: /spec/decryption
+                value:
+                  provider: sops
+              - op: add
+                path: /spec/patches
+                value:
+                  - patch: |-
+                      apiVersion: kustomize.toolkit.fluxcd.io/v1
+                      kind: Kustomization
+                      metadata:
+                        name: _
+                      spec:
+                        decryption:
+                          provider: sops
+                        retryInterval: 2m
+                    target:
+                      group: kustomize.toolkit.fluxcd.io
+                      kind: Kustomization
+            target:
+              group: kustomize.toolkit.fluxcd.io
+              kind: Kustomization
+              name: flux-system
           # Default key for SOPS-enabled Kustomizations without their own secretRef.
           - patch: |-
               - op: add

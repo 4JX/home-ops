@@ -12,9 +12,31 @@ spec:
   # Removing manifests from Git must not uninstall the controller managing Flux.
   prune: false
   sourceRef:
-    kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    kind: ExternalArtifact
+    name: flux-operator
+  targetNamespace: flux-system
+  timeout: 5m
+  wait: false
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: flux-instance
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: flux-instance
+  dependsOn:
+    - name: flux-operator
+  interval: 1h
+  path: ./kubernetes/apps/flux-system/flux-operator/instance
+  # Removing manifests from Git must not uninstall Flux itself.
+  prune: false
+  # For source-watcher recovery, point both Flux Kustomizations at the flux-system GitRepository.
+  sourceRef:
+    kind: ExternalArtifact
+    name: flux-operator
   targetNamespace: flux-system
   timeout: 5m
   wait: false

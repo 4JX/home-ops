@@ -1,0 +1,38 @@
+{
+   "local_repository_head" : "767e342e57da999419af3384553fee3c83e75c97",
+   "repositories" : [
+      {
+         "baseline" : "eda59822b7d0926d40e473671882f5e340b3833e",
+         "baseline_committer_time" : "2026-07-05T11:36:27Z",
+         "changed_files" : 604,
+         "clone_time" : "2026-07-05T20:42:02+02:00",
+         "commits_in_range" : 1576,
+         "endpoint" : "d34fa6434130ef3dc844f0f3087230b3f82ebb51",
+         "endpoint_committer_time" : "2026-12-01T02:02:15Z",
+         "repository" : "https://github.com/bjw-s-labs/home-ops"
+      },
+      {
+         "baseline" : "fe452d19a2d73202e3eeeab25358ee4e3a92aba0",
+         "baseline_committer_time" : "2026-07-04T22:22:01-04:00",
+         "baseline_selection" : "Reachable commit selected by git rev-list -1 --before=2026-07-05T18:41:43Z HEAD; not a local clone baseline",
+         "changed_files" : 196,
+         "commits_in_range" : 348,
+         "endpoint" : "b1b97be2f61e5a16b3dde03d58260e26830bc3a4",
+         "endpoint_committer_time" : "2026-11-29T11:21:13-05:00",
+         "repository" : "https://github.com/onedr0p/cluster-template"
+      },
+      {
+         "baseline" : "aa6275110d6a0fb4af6ebbbda617117ba0724899",
+         "baseline_committer_time" : "2026-07-05T08:45:03-04:00",
+         "changed_files" : 454,
+         "clone_time" : "2026-07-05T20:41:43+02:00",
+         "commits_in_range" : 1223,
+         "endpoint" : "93b48145b78a5c909c19e88587d33077de383f31",
+         "endpoint_committer_time" : "2026-12-01T16:46:41-05:00",
+         "repository" : "https://github.com/onedr0p/home-ops"
+      }
+   ],
+   "reviewed_on" : "2026-12-01",
+   "scope" : "Post-clone setup and operational changes; version-only increments excluded from findings",
+   "timezone" : "Europe/Madrid"
+}
