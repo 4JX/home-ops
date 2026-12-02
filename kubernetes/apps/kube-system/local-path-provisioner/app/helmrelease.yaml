@@ -16,7 +16,7 @@ spec:
   values:
     image:
       repository: docker.io/rancher/local-path-provisioner
-      tag: v0.0.37@sha256:e757967a5ec338f6a9b371c5a9688bedaa8c3578ea3dd4db329ea0084be0a86f
+      tag: v0.0.38@sha256:fda898fc822433e0e6372c66eca1959c135d666a1677123782b6ce5364a2769c
     helperImage:
       repository: ghcr.io/home-operations/busybox
       tag: 1.38.0@sha256:ff88728f0d5fe50a9984f6cc04d7d1185590b628f29ef4e6a3ec8cae7169e0c8
