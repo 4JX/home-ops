@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/tilde.svg">
-  <img src=".github/assets/tilde-light.svg" alt="tilde — home operations" width="480">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/tilde-dark.svg">
+  <img src=".github/assets/tilde-light.svg" alt="tilde — home operations" width="420">
 </picture>
 
 *A home for my services, and an excuse to play with NixOS and Kubernetes.*
