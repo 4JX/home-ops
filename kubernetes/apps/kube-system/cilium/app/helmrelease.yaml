@@ -12,13 +12,13 @@ spec:
       ref:
         tag: 1.19.6
         digest: sha256:b8d600c542c97dc8652429e12487ecce922d73de9785505457a8f653833e75f9
+  # https://fluxcd.io/flux/components/helm/helmreleases/#controlling-the-lifecycle-of-custom-resource-definitions
   install:
-    # Helm normally skips updating CRDs that already exist.
     crds: CreateReplace
   interval: 30m
   upgrade:
-    # Apply the chart's CRD definitions along with its controller upgrade.
     crds: CreateReplace
+  # https://docs.cilium.io/en/stable/helm-reference/
   values:
     cgroup:
       # NixOS already mounts cgroup v2 on the host.
@@ -29,7 +29,6 @@ spec:
       # HTTP routing uses standalone Envoy Gateway, with no Cilium L7 policies.
       enabled: false
     hubble:
-      # Disable flow observability; it is not required for packet forwarding.
       enabled: false
     ipam:
       # k3s owns address allocation; Cilium consumes each node's PodCIDR.
@@ -37,13 +36,12 @@ spec:
     # Reach the host API before Cilium has brought up ClusterIP forwarding.
     k8sServiceHost: 127.0.0.1
     k8sServicePort: 6443
-    # Required because the host module disables kube-proxy.
+    # Paired with --disable-kube-proxy in nix/k3s.nix.
     kubeProxyReplacement: true
+    # https://docs.cilium.io/en/stable/network/l2-announcements/
     l2announcements:
-      # The IP pool allocates addresses; this enables LAN clients to discover them.
       enabled: true
     operator:
-      # Multiple replicas cannot provide node redundancy on luna.
+      # Single-node cluster (luna).
       replicas: 1
-    # Restart agents on ConfigMap changes so Git updates take effect without a manual rollout.
     rollOutCiliumPods: true

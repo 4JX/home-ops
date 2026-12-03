@@ -6,7 +6,6 @@ metadata:
 spec:
   controllerName: gateway.envoyproxy.io/gatewayclass-controller
   parametersRef:
-    # Apply the Service forwarding setting from this EnvoyProxy to generated proxies.
     group: gateway.envoyproxy.io
     kind: EnvoyProxy
     name: envoy

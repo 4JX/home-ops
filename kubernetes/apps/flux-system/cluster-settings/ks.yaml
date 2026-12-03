@@ -3,8 +3,9 @@ apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
   name: cluster-settings
+# No postBuild.substituteFrom: this creates the settings Secrets used by consumers.
+# No targetNamespace: app/ overlays place those Secrets in each consumer namespace.
 spec:
-  # This reconciliation creates substitution inputs and must not consume them.
   decryption:
     provider: sops
   interval: 1h
@@ -13,6 +14,5 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: cluster-settings
-  # No targetNamespace: overlays create a Secret in each consumer namespace.
   timeout: 5m
   wait: true

@@ -13,7 +13,9 @@ spec:
         tag: 1.24.0
         digest: sha256:1273036048cd516dfd077a27b653c15c28aba69b676ec3b081e00be90abec8a5
   interval: 30m
+  # https://kubernetes-sigs.github.io/external-dns/latest/charts/external-dns/#values
   values:
+    # https://kubernetes-sigs.github.io/external-dns/latest/docs/tutorials/cloudflare/
     provider:
       name: cloudflare
     env:
@@ -22,21 +24,20 @@ spec:
           secretKeyRef:
             name: external-dns-cloudflare
             key: api-token
-    # Cloudflare zone discovery needs the zone name, not just the app hostname.
     domainFilters:
       - ${BASE_DOMAIN}
-    # Only explicitly opted-in HTTPRoutes publish DNS records.
-    annotationFilter: external-dns.home-ops/enabled=true
     sources:
       - gateway-httproute
+    # https://kubernetes-sigs.github.io/external-dns/latest/docs/flags/#flags
     extraArgs:
       - --gateway-name=envoy-external
       - --gateway-namespace=network
-    # DNS-only: Cloudflare's public proxy cannot connect to a private LAN IP.
-    policy: upsert-only
+    policy: sync
+    # https://kubernetes-sigs.github.io/external-dns/latest/docs/registry/registry/
     registry: txt
-    txtOwnerId: home-ops-luna
-    txtPrefix: k8s.home-ops.
+    txtOwnerId: tilde
+    # Use a prefix ending in a dot per the docs to be able to manage apex domains well
+    txtPrefix: k8s.%{record_type}.
     triggerLoopOnEvent: true
     deploymentAnnotations:
       secret.reloader.stakater.com/reload: external-dns-cloudflare

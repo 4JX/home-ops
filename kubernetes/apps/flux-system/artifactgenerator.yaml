@@ -18,5 +18,5 @@ spec:
           to: "@artifact/kubernetes/apps/{namespace}/{app}/"
         - from: "@repo/kubernetes/components/**"
           to: "@artifact/kubernetes/components/"
-          # A new cluster may have no shared components yet.
+          # kubernetes/components/ is not present until shared components are added.
           optional: true

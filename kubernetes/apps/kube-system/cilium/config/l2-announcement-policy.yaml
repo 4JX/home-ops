@@ -3,6 +3,6 @@ apiVersion: cilium.io/v2alpha1
 kind: CiliumL2AnnouncementPolicy
 metadata:
   name: lan
+# Advertise all eligible LoadBalancer Services.
 spec:
-  # No serviceSelector: all eligible LoadBalancer Services are advertised.
   loadBalancerIPs: true

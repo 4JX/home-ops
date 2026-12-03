@@ -13,10 +13,10 @@ spec:
         tag: 0.64.0
         digest: sha256:28b92bc5df9d58000965e7a5fdbdec2e4ae9b8d8ffac165248eefa0a2cef82a1
   interval: 30m
+  # https://fluxoperator.dev/docs/charts/flux-instance/
   values:
     instance:
       distribution:
-        # Bundle selection determines the controller versions allowed by version below.
         artifact: oci://ghcr.io/controlplaneio-fluxcd/flux-operator-manifests:v0.64.0
         version: 2.x
       cluster:
@@ -34,6 +34,7 @@ spec:
         ref: refs/heads/main
         path: ./kubernetes/apps
         interval: 1h
+      # https://fluxoperator.dev/docs/instance/customization/
       kustomize:
         patches:
           # Decrypt the root and apply common defaults to its child Kustomizations.
@@ -61,7 +62,7 @@ spec:
               group: kustomize.toolkit.fluxcd.io
               kind: Kustomization
               name: flux-system
-          # Default key for SOPS-enabled Kustomizations without their own secretRef.
+          # https://fluxcd.io/flux/components/kustomize/options/
           - patch: |-
               - op: add
                 path: /spec/template/spec/containers/0/args/-

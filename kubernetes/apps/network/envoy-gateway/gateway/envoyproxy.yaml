@@ -8,5 +8,5 @@ spec:
     type: Kubernetes
     kubernetes:
       envoyService:
-        # Cilium L2 announcements require cluster-wide Service forwarding.
+        # https://docs.cilium.io/en/stable/network/l2-announcements/#limitations
         externalTrafficPolicy: Cluster

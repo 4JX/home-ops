@@ -13,6 +13,7 @@ spec:
         tag: v1.20.3
         digest: sha256:ef5cf71fc9494e8b06b2f7450e9e31fcb6b78bca1af415f6e2149e744e98faa2
   interval: 30m
+  # https://artifacthub.io/packages/helm/cert-manager/cert-manager
   values:
     crds:
       enabled: true

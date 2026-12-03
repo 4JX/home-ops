@@ -7,18 +7,17 @@ metadata:
     # Removing this manifest from Git must not release the shared media binding.
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
-  # Capacity is binding metadata; local volumes do not enforce a quota.
   capacity:
     storage: 1Ti
   volumeMode: Filesystem
   accessModes:
     - ReadWriteOnce
-  # Claim deletion leaves a Released PV; rebinding it requires manual handling.
   persistentVolumeReclaimPolicy: Retain
   storageClassName: local-media
   claimRef:
     name: media
     namespace: media
+  # https://kubernetes.io/docs/concepts/storage/volumes/#local
   local:
     path: /containers/mediaserver
   nodeAffinity:
