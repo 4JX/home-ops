@@ -57,9 +57,9 @@
     <g stroke-width="12">
 $wordmark
     </g>
-    <rect id="letter-l" x="888.5" y="89" width="49" height="283"
-          rx="24.5" stroke="none"/>
-    <rect id="d-stem" x="1120.5" y="89" width="46" height="283"
-          rx="23" stroke="none"/>
+    <rect id="letter-l" x="892.25" y="89" width="41.5" height="283"
+          rx="20.75" stroke="none"/>
+    <rect id="d-stem" x="1125.5" y="89" width="41.5" height="283"
+          rx="20.75" stroke="none"/>
   </g>
 </svg>
