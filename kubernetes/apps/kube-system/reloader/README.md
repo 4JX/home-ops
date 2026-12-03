@@ -1,18 +1,12 @@
 # Reloader
 
-Reloader watches Secrets and ConfigMaps across the cluster and restarts workloads
-that opt in. `reloadStrategy: annotations` triggers a rollout by updating the
-pod template's annotations rather than injecting reload environment variables.
-The chart uses a digest-pinned OCI source managed by Flux.
+**Project** · [Docs](https://docs.stakater.com/reloader/latest/) · [GitHub](https://github.com/stakater/Reloader)
 
-Add `reloader.stakater.com/auto: "true"` to a Deployment or StatefulSet's metadata
-annotations to watch its referenced Secrets and ConfigMaps. For app-template,
-place it under `controllers.<controller>.annotations`. Applications that reload
-their own configuration do not need to opt in.
+Reloader rolls workloads when their referenced Secrets or ConfigMaps change,
+so applications that read configuration at startup pick up updates without
+manual restarts. Workload annotations control which changes trigger a rollout.
 
-Reloader has no Prometheus monitor configured because this cluster does not yet
-install the monitoring CRDs.
+The annotation-based strategy keeps restart bookkeeping out of application
+environment variables.
 
-## Documentation
-
-- [Reloader configuration](https://github.com/stakater/Reloader#how-to-use-reloader)
+**Reference** · [Annotations](https://docs.stakater.com/reloader/latest/reference/annotations.html) · [Helm values](https://docs.stakater.com/reloader/latest/reference/helm-values.html) · [Flux integration](https://docs.stakater.com/reloader/latest/how-to-guides/use-reloader-with-flux.html)

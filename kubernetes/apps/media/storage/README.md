@@ -1,23 +1,25 @@
-# Static media storage
+# Media storage
 
-The `media` PersistentVolume exposes `/containers/mediaserver` on node `luna`.
-It is reserved for the `media` PVC in the `media` namespace; applications in that
-namespace can mount the claim. A PVC cannot be referenced directly by a pod in
-another namespace.
+**Reference** · [Kubernetes storage](https://kubernetes.io/docs/concepts/storage/)<br>
+**API reference** · [PersistentVolume](https://kubespec.dev/kubernetes/v1/PersistentVolume) · [PersistentVolumeClaim](https://kubespec.dev/kubernetes/v1/PersistentVolumeClaim)
 
-Mount the whole claim when an application needs hardlinks between `media/`,
-`scripts/`, and `torrents/`. Separate volume mounts can prevent hardlinks even
-when their backing directories are on the same disk.
+Shared HDD storage for media workloads, separate from the SSD-backed
+[application config storage](../../kube-system/local-path-provisioner/).
+Applications use a common filesystem for downloads and media libraries so files
+can be hardlinked between them.
 
-The `1Ti` capacity is used for PV/PVC matching; it does not limit usage of the
-16 TB filesystem. Node affinity keeps consuming pods on `luna`.
+## Volume layout
 
-Flux pruning is disabled for both the PV and PVC. Removing their manifests from
-Git leaves the resources in the cluster. `Retain` also preserves the PV and data
-if the claim is manually deleted; rebinding requires manual handling.
+The [volume and claim](app/) provide access to the media filesystem on its host.
+Applications needing hardlinks use a common volume mount; separate mounts can
+prevent hardlinks even when backed by the same disk.
 
-## Documentation
+**Reference** · [Local volumes](https://kubernetes.io/docs/concepts/storage/volumes/#local) · [Volume binding](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#binding)
 
-- [Local volumes and node affinity](https://kubernetes.io/docs/concepts/storage/volumes/#local)
-- [PV/PVC binding and reclaiming](https://kubernetes.io/docs/concepts/storage/persistent-volumes/)
-- [Flux pruning](https://fluxcd.io/flux/components/kustomize/kustomizations/#prune)
+## Data retention
+
+The shared volume and claim survive removal from Git, and data is retained after
+claim deletion. Storage cleanup is kept separate from application removal;
+rebinding a released volume requires manual handling.
+
+**Reference** · [Volume reclaiming](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#reclaiming) · [Flux pruning](https://fluxcd.io/flux/components/kustomize/kustomizations/#prune)

@@ -1,7 +1,8 @@
 # Bootstrap
 
-Run bootstrap from a current repository checkout after enabling the NixOS k3s
-module. Nix supplies the tools; Mise runs the checkout's tasks and Helmfile.
+Run bootstrap from a current repository checkout after enabling the
+[NixOS k3s module](../README.md#host-configuration). Nix supplies the tools;
+Mise runs the checkout's tasks and Helmfile.
 
 ```sh
 nix develop

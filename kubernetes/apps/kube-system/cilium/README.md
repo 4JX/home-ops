@@ -1,29 +1,25 @@
 # Cilium
 
-Cilium provides pod networking and eBPF Service forwarding in place of k3s'
-Flannel and kube-proxy. K3s allocates node PodCIDRs from `10.42.0.0/16`, defined
-in [the host module](../../../../nix/k3s.nix); Cilium's Kubernetes IPAM uses
-those allocations. The agent reaches the API at `127.0.0.1:6443`, avoiding a
-ClusterIP dependency while it brings up Service networking on `luna`.
+**Project** · [Docs](https://docs.cilium.io/en/stable/) · [GitHub](https://github.com/cilium/cilium)<br>
+**API reference** · [kubespec](https://kubespec.dev/cilium) · [doc.crds.dev](https://doc.crds.dev/github.com/cilium/cilium) · [CRDpedia](https://crdpedia.dev/projects/cilium/)
 
-Routing uses the chart's default VXLAN mode. On the single node, local pod
-traffic stays on the host. Hubble observability and Cilium's Envoy L7 proxy are
-disabled; HTTP routing is handled by the separate Envoy Gateway installation.
+Cilium provides pod networking and eBPF Service forwarding, replacing k3s'
+Flannel and kube-proxy.
 
-`config/lb-pool.yaml` makes `192.168.1.120` available to LoadBalancer Services.
-Reserve it outside the router's DHCP pool. Allocating an address and advertising
-it are separate functions: `config/l2-announcement-policy.yaml` enables ARP
-responses so LAN clients can reach allocated addresses. The policy has no
-Service selector, so it applies to all eligible LoadBalancer Services. The pool
-contains only one address.
+## Host networking
 
-The Envoy Service uses `externalTrafficPolicy: Cluster` because Cilium's L2
-announcements do not support `Local` forwarding.
+The [Cilium release](app/helmrelease.yaml) uses Kubernetes IPAM with the node
+PodCIDRs allocated by [k3s](../../../../nix/k3s.nix). It connects directly to the
+host API while Service networking starts. HTTP routing is handled by
+[Envoy Gateway](../../network/envoy-gateway/).
 
-## Documentation
+**Reference** · [Helm values](https://docs.cilium.io/en/stable/helm-reference/) · [Kube-proxy replacement](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/) · [Routing](https://docs.cilium.io/en/stable/network/concepts/routing/)
 
-- [Helm values](https://docs.cilium.io/en/stable/helm-reference/)
-- [Kubernetes without kube-proxy](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/)
-- [Routing modes](https://docs.cilium.io/en/stable/network/concepts/routing/)
-- [LoadBalancer IP Address Management](https://docs.cilium.io/en/stable/network/lb-ipam/)
-- [L2 announcements and limitations](https://docs.cilium.io/en/stable/network/l2-announcements/)
+## LoadBalancer services
+
+The [address pool](config/lb-pool.yaml) allocates LAN addresses to LoadBalancer
+Services; the [L2 policy](config/l2-announcement-policy.yaml) advertises them to
+LAN clients. Pool addresses must stay outside the router's DHCP range.
+L2 announcements require cluster-wide Service forwarding.
+
+**Reference** · [LoadBalancer IPAM](https://docs.cilium.io/en/stable/network/lb-ipam/) · [L2 announcements](https://docs.cilium.io/en/stable/network/l2-announcements/)

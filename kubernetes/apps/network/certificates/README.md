@@ -1,17 +1,7 @@
 # Shared certificates
 
-Cert-manager requests a certificate for `${BASE_DOMAIN}` and `*.${BASE_DOMAIN}`
-using the `letsencrypt-production` ClusterIssuer. The domain comes from the
-namespace's SOPS-managed `cluster-settings` Secret.
+Certificates for use by services in the cluster, issued and renewed through
+[cert-manager](../../cert-manager/cert-manager/). This configuration keeps shared
+certificates alongside their consumers, separate from issuer management.
 
-The resulting `network/base-domain-tls` Secret is generated and renewed by
-cert-manager. Envoy references it for TLS termination. No certificate import,
-export or external secret store is involved.
-
-The Flux Kustomization waits for the issuer and settings, then checks that the
-Certificate is Ready. Gateway configuration depends on this reconciliation so
-the TLS Secret exists before the HTTPS listener is applied.
-
-The wildcard covers direct children such as `podinfo.${BASE_DOMAIN}`; deeper
-names need additional certificate names. See the [proof of concept](../../default/podinfo/)
-for configuration and verification.
+**Reference** · [Certificate resources](https://cert-manager.io/docs/usage/certificate/) · [Gateway TLS](https://gateway-api.sigs.k8s.io/guides/tls/)
