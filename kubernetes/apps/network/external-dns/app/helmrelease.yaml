@@ -8,10 +8,10 @@ spec:
     kind: OCIRepository
     spec:
       interval: 15m
-      url: oci://ghcr.io/home-operations/charts-mirror/external-dns
+      url: oci://registry.k8s.io/external-dns/charts/external-dns
       ref:
-        tag: 1.21.1
-        digest: sha256:ce2e532b5d2d61b676fb01e04343d1f3433e752c90580a75a853aba6ac72b3aa
+        tag: 1.24.0
+        digest: sha256:1273036048cd516dfd077a27b653c15c28aba69b676ec3b081e00be90abec8a5
   interval: 30m
   values:
     provider:
