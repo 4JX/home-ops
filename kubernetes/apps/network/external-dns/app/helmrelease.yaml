@@ -10,8 +10,8 @@ spec:
       interval: 15m
       url: oci://ghcr.io/home-operations/charts-mirror/external-dns
       ref:
-        tag: 1.21.1
-        digest: sha256:ce2e532b5d2d61b676fb01e04343d1f3433e752c90580a75a853aba6ac72b3aa
+        tag: 1.24.0
+        digest: sha256:5485987599c2f007d914dab0ecc638cf8615ce68833c377fffdf068ddfbf13b6
   interval: 30m
   values:
     provider:
