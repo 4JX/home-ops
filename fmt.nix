@@ -36,6 +36,10 @@
           };
         };
         settings = {
+          formatter.yamlfmt.excludes = [
+            "**/*.sops.yaml"
+            "**/*.sops.yml"
+          ];
           global.excludes = [
             ".editorconfig"
             "LICENSE"
