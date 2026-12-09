@@ -7,13 +7,11 @@ spec:
   dependsOn:
     - name: envoy-gateway-gateway
       namespace: network
-    - name: cluster-settings
-      namespace: flux-system
   interval: 1h
   path: ./kubernetes/apps/default/podinfo/app
   postBuild:
     substituteFrom:
-      - kind: Secret
+      - kind: ConfigMap
         name: cluster-settings
         optional: false
   prune: true

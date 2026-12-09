@@ -20,23 +20,19 @@ kind: Kustomization
 metadata:
   name: cert-manager-config
 spec:
-  # Configure the encrypted base domain and token before enabling issuance.
-  suspend: true
   dependsOn:
     - name: cert-manager
-    - name: cluster-settings
-      namespace: flux-system
   interval: 1h
   path: ./kubernetes/apps/cert-manager/cert-manager/config
-  postBuild:
-    substituteFrom:
-      - kind: Secret
-        name: cluster-settings
-        optional: false
   healthCheckExprs:
     - apiVersion: cert-manager.io/v1
       kind: ClusterIssuer
       current: status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-settings
+        optional: false
   prune: true
   sourceRef:
     kind: ExternalArtifact

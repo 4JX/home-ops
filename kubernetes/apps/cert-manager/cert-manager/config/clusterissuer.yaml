@@ -16,4 +16,4 @@ spec:
               key: api-token
         selector:
           dnsZones:
-            - ${BASE_DOMAIN}
+            - ${CLUSTER_DOMAIN}

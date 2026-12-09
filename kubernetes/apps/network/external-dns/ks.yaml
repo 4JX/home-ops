@@ -4,18 +4,14 @@ kind: Kustomization
 metadata:
   name: external-dns
 spec:
-  # Configure the encrypted base domain and token before enabling DNS writes.
-  suspend: true
   dependsOn:
     # The Gateway API route source requires these CRDs to exist at startup.
     - name: envoy-gateway
-    - name: cluster-settings
-      namespace: flux-system
   interval: 1h
   path: ./kubernetes/apps/network/external-dns/app
   postBuild:
     substituteFrom:
-      - kind: Secret
+      - kind: ConfigMap
         name: cluster-settings
         optional: false
   prune: true

@@ -6,4 +6,3 @@ resources:
   - ./namespace.yaml
   - ./artifactgenerator.yaml
   - ./flux-operator/ks.yaml
-  - ./cluster-settings/ks.yaml

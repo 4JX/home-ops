@@ -6,8 +6,8 @@ metadata:
 spec:
   secretName: base-domain-tls
   dnsNames:
-    - ${BASE_DOMAIN}
-    - "*.${BASE_DOMAIN}"
+    - ${CLUSTER_DOMAIN}
+    - "*.${CLUSTER_DOMAIN}"
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer

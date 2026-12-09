@@ -38,8 +38,9 @@ controller's default private key.
 
 ### Cluster settings
 
-The [cluster-settings configuration](cluster-settings/app/) makes shared settings
-available in consumer namespaces. Applications reference their local settings
-through Flux's post-build substitution.
+The [substitutions component](../../components/substitutions/) contains a
+`cluster-settings` ConfigMap. The `cert-manager`, `default`, and `network`
+namespace Kustomizations include it to create a copy in each consumer namespace.
+Applications reference their local ConfigMap through `postBuild.substituteFrom`.
 
 **Reference** · [Post-build substitution](https://fluxcd.io/flux/components/kustomize/kustomizations/#post-build-variable-substitution)
