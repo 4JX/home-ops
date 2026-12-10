@@ -1,3 +1,4 @@
+{ cliPackages }:
 {
   config,
   lib,
@@ -74,20 +75,13 @@ in
 
     environment.variables.KUBECONFIG = kubeconfig;
 
-    environment.systemPackages = with pkgs; [
-      k3s
-      kubectl
-      kubernetes-helm
-      helmfile
-      mise
-      cilium-cli
-      fluxcd
-      k9s
-      age
-      jq
-      sops
-      yq-go
-    ];
+    environment.systemPackages =
+      cliPackages pkgs
+      ++ (with pkgs; [
+        k3s
+        cilium-cli
+        fluxcd
+      ]);
 
     networking = {
       nftables.enable = true;

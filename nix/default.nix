@@ -1,5 +1,6 @@
+{ cliPackages }:
 {
   imports = [
-    ./k3s.nix
+    (import ./k3s.nix { inherit cliPackages; })
   ];
 }

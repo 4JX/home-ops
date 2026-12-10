@@ -6,6 +6,21 @@
       parts,
       ...
     }:
+    let
+      cliPackages = pkgs: [
+        (pkgs.callPackage ./flate.nix { })
+        pkgs.age
+        pkgs.cloudflared
+        pkgs.helmfile
+        pkgs.jq
+        pkgs.k9s
+        pkgs.kubectl
+        pkgs.kubernetes-helm
+        pkgs.mise
+        pkgs.sops
+        pkgs.yq-go
+      ];
+    in
     parts.lib.mkFlake { inherit inputs; } {
       imports = [
         ./fmt.nix
@@ -17,22 +32,13 @@
         { pkgs, ... }:
         {
           devShells.default = pkgs.mkShell {
-            packages = [
-              (pkgs.callPackage ./flate.nix { })
-              pkgs.cloudflared
-              pkgs.helmfile
-              pkgs.kubectl
-              pkgs.kubernetes-helm
-              pkgs.mise
-              pkgs.sops
-              pkgs.yq-go
-            ];
+            packages = cliPackages pkgs;
           };
         };
 
       flake = {
         nixosModules = {
-          home-ops = ./nix;
+          home-ops = import ./nix { inherit cliPackages; };
         };
       };
     };
