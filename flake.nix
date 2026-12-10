@@ -19,6 +19,7 @@
           devShells.default = pkgs.mkShell {
             packages = [
               (pkgs.callPackage ./flate.nix { })
+              pkgs.cloudflared
               pkgs.helmfile
               pkgs.kubectl
               pkgs.kubernetes-helm

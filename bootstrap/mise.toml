@@ -1,3 +1,13 @@
+[tasks.cloudflare-tunnel]
+description = "Create a locally managed Cloudflare Tunnel and print its token"
+dir = "{{config_root}}/.."
+usage = 'arg "<name>" help="Cloudflare Tunnel name"'
+run = '''
+cloudflared tunnel login
+cloudflared tunnel create --credentials-file cloudflare-tunnel.json "$usage_name"
+cloudflared tunnel token "$usage_name"
+'''
+
 [tasks.cluster]
 description = "Bootstrap Cilium and Flux on an existing k3s server"
 run = [

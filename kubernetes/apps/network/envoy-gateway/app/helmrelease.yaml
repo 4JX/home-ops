@@ -18,3 +18,14 @@ spec:
   interval: 30m
   upgrade:
     crds: CreateReplace
+  # https://gateway.envoyproxy.io/docs/tasks/operations/gateway-namespace-mode/
+  values:
+    config:
+      envoyGateway:
+        provider:
+          kubernetes:
+            deploy:
+              # Deploy gateway data plane resources in the namespaces the Gateways
+              # are defined in as opposed to one shared envoy namespace to have predictable
+              # service names
+              type: GatewayNamespace

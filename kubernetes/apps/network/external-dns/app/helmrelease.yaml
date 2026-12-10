@@ -13,6 +13,10 @@ spec:
         tag: 1.24.0
         digest: sha256:1273036048cd516dfd077a27b653c15c28aba69b676ec3b081e00be90abec8a5
   interval: 30m
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
   # https://kubernetes-sigs.github.io/external-dns/latest/charts/external-dns/#values
   values:
     # https://kubernetes-sigs.github.io/external-dns/latest/docs/tutorials/cloudflare/
@@ -27,7 +31,8 @@ spec:
     domainFilters:
       - ${CLUSTER_DOMAIN}
     sources:
-      - gateway-httproute
+      - gateway-httproute # External and internal gateways
+      - crd # cloudflared CNAME
     # https://kubernetes-sigs.github.io/external-dns/latest/docs/flags/#flags
     extraArgs:
       - --gateway-name=envoy-external

@@ -5,6 +5,7 @@ metadata:
   name: envoy
 spec:
   controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  # https://gateway.envoyproxy.io/v1.10/tasks/operations/customize-envoyproxy/
   parametersRef:
     group: gateway.envoyproxy.io
     kind: EnvoyProxy
