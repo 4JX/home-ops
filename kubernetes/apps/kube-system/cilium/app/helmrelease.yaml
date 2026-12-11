@@ -21,27 +21,27 @@ spec:
   # https://docs.cilium.io/en/stable/helm-reference/
   values:
     cgroup:
-      # NixOS already mounts cgroup v2 on the host.
+      # NixOS already mounts cgroup v2 on the host
       autoMount:
         enabled: false
       hostRoot: /sys/fs/cgroup
     envoy:
-      # HTTP routing uses standalone Envoy Gateway, with no Cilium L7 policies.
+      # HTTP routing uses standalone Envoy Gateway, with no Cilium L7 policies
       enabled: false
     hubble:
       enabled: false
     ipam:
-      # k3s owns address allocation; Cilium consumes each node's PodCIDR.
+      # k3s owns address allocation; Cilium consumes each node's PodCIDR
       mode: kubernetes
-    # Reach the host API before Cilium has brought up ClusterIP forwarding.
+    # Reach the host API before Cilium has brought up ClusterIP forwarding
     k8sServiceHost: 127.0.0.1
     k8sServicePort: 6443
-    # Paired with --disable-kube-proxy in nix/k3s.nix.
+    # Paired with --disable-kube-proxy in ../cilium.host.nix
     kubeProxyReplacement: true
     # https://docs.cilium.io/en/stable/network/l2-announcements/
     l2announcements:
       enabled: true
     operator:
-      # Single-node cluster (luna).
+      # Single-node cluster (luna)
       replicas: 1
     rollOutCiliumPods: true

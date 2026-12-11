@@ -22,7 +22,7 @@ spec:
       repository: ghcr.io/home-operations/busybox
       tag: 1.38.0@sha256:ff88728f0d5fe50a9984f6cc04d7d1185590b628f29ef4e6a3ec8cae7169e0c8
     nodePathMap:
-      # Must match systemd.tmpfiles.rules in nix/k3s.nix.
+      # Must match systemd.tmpfiles.rules in ../local-path-provisioner.host.nix
       - node: DEFAULT_PATH_FOR_NON_LISTED_NODES
         paths:
           - /containers/config/kubernetes
@@ -30,5 +30,5 @@ spec:
       defaultClass: true
       defaultVolumeType: local
       provisionerName: rancher.io/local-path
-      # Application removal must leave config data available for recovery.
+      # Application removal must leave config data available for recovery
       reclaimPolicy: Retain

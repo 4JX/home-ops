@@ -71,6 +71,11 @@ The host runs [NixOS], with a [module][host] that brings up [k3s], connects it t
 the local storage, and supplies the tools for working with the cluster.
 [Bootstrap] gets networking and Flux running so the rest of the setup can follow.
 
+Application-specific host requirements live beside their Kubernetes configuration
+in files ending in `.host.nix`, such as
+[`cilium.host.nix`](kubernetes/apps/kube-system/cilium/cilium.host.nix).
+The host module automatically imports all matching files under `kubernetes/apps/`.
+
 ### Kubernetes
 
 The [Kubernetes] cluster runs the apps and their shared services:

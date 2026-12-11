@@ -10,7 +10,7 @@ state on the SSD; bulk media has [separate HDD storage](../../media/storage/).
 
 ## Host integration
 
-Storage stays with the host holding the data. The [NixOS module](../../../../README.md#host-configuration)
+Storage stays with the host holding the data. The [host module](local-path-provisioner.host.nix)
 provides the backing directory and mount requirements, preventing k3s from starting
 when the expected storage is unavailable.
 
