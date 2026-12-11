@@ -21,7 +21,7 @@ defaults:
 
 jobs:
   check_flake:
-    name: Nix
+    name: Nix & formatting
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -47,7 +47,7 @@ jobs:
         run: nix flake check --keep-going
 
   workflows:
-    name: Workflows
+    name: GitHub Actions
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -56,11 +56,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Run actionlint
+      - name: Lint workflows
         # https://github.com/rhysd/actionlint/blob/main/docs/usage.md
         uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
 
-      - name: Run zizmor
+      - name: Check workflow security
         # https://github.com/zizmorcore/zizmor-action
         uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
@@ -68,7 +68,7 @@ jobs:
           annotations: true
 
   flate:
-    name: Flate
+    name: Flux manifests
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     env:
@@ -93,10 +93,10 @@ jobs:
         uses: FairwindsOps/pluto/github-action@34b8b64abd66f0360a16b66c6101e03e1e648910 # v5.24.7
 
       # Clear the action's default baseline to validate the full tree.
-      - name: Test Flux manifests
+      - name: Check Flux rendering
         run: flate test all --base= --strict-substitutions
 
-      - name: Diff pull request manifests
+      - name: Compare manifests
         # https://github.com/home-operations/flate/tree/v0.8.2#common-tasks
         if: ${{ github.event_name == 'pull_request' }}
         run: flate diff all --output diff > "$RUNNER_TEMP/flux.diff"
@@ -111,28 +111,28 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Render Flux manifests
+      - name: Render manifests
         id: render
         # https://github.com/home-operations/flate/tree/v0.8.2#common-tasks
         run: |-
           mkdir -p rendered
           flate build all --base= --strict-substitutions --no-progress > rendered/flux.yaml
 
-      - name: Validate Flux resources
+      - name: Validate schemas
         # https://github.com/yannh/kubeconform#overriding-schemas-location
         uses: docker://ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
         with:
           entrypoint: /kubeconform
           args: -strict -summary -schema-location default -schema-location https://k8s-schemas.home-operations.com/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json rendered/flux.yaml
 
-      - name: Check Flux API removals
+      - name: Check API compatibility
         if: ${{ !cancelled() && steps.render.outcome == 'success' }}
         # https://pluto.docs.fairwinds.com/advanced/#ci-pipelines
         # Report deprecations while failing on removals.
         run: pluto detect rendered/flux.yaml --ignore-deprecations --output wide
 
   bootstrap:
-    name: Bootstrap
+    name: Bootstrap charts
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -145,7 +145,7 @@ jobs:
         # https://pluto.docs.fairwinds.com/#github-action-usage
         uses: FairwindsOps/pluto/github-action@34b8b64abd66f0360a16b66c6101e03e1e648910 # v5.24.7
 
-      - name: Template bootstrap releases
+      - name: Render charts
         id: render
         # https://github.com/helmfile/helmfile-action
         uses: helmfile/helmfile-action@62818df621e4726e3da06c567b40c55138e93281 # v2.4.9
@@ -153,14 +153,14 @@ jobs:
           helm-plugins: ""
           helmfile-args: --file bootstrap/helmfile/apps.yaml template --output-dir ${{ github.workspace }}/rendered/bootstrap
 
-      - name: Validate bootstrap resources
+      - name: Validate schemas
         # https://github.com/yannh/kubeconform#overriding-schemas-location
         uses: docker://ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
         with:
           entrypoint: /kubeconform
           args: -strict -summary -schema-location default -schema-location https://k8s-schemas.home-operations.com/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json rendered/bootstrap
 
-      - name: Check bootstrap API removals
+      - name: Check API compatibility
         if: ${{ !cancelled() && steps.render.outcome == 'success' }}
         # https://pluto.docs.fairwinds.com/advanced/#ci-pipelines
         run: pluto detect-files --directory rendered/bootstrap --ignore-deprecations --output wide
