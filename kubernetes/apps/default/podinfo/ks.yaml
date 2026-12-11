@@ -5,7 +5,7 @@ metadata:
   name: podinfo
 spec:
   dependsOn:
-    - name: envoy-gateway-gateway
+    - name: envoy-gateway-config
       namespace: network
   interval: 1h
   path: ./kubernetes/apps/default/podinfo/app

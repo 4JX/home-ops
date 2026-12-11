@@ -22,7 +22,7 @@ metadata:
 spec:
   dependsOn:
     - name: cloudflare-tunnel-config
-    - name: envoy-gateway-gateway
+    - name: envoy-gateway-config
     # ExternalDNS installs the DNSEndpoint CRD before the tunnel's DNS record.
     - name: external-dns
   interval: 1h

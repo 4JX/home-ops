@@ -24,4 +24,4 @@ spec:
       tls:
         mode: Terminate
         certificateRefs:
-          - name: base-domain-tls
+          - name: cluster-domain-tls
