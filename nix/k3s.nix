@@ -55,13 +55,15 @@ in
     };
 
     environment.variables.KUBECONFIG = kubeconfig;
+    environment.shellAliases.k = "kubectl";
 
     environment.systemPackages =
-      cliPackages pkgs
-      ++ (with pkgs; [
+
+      (with pkgs; [
         k3s
         fluxcd
-      ]);
+      ])
+      ++ cliPackages pkgs;
 
     networking = {
       nftables.enable = true;
