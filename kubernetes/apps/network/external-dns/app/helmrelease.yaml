@@ -35,6 +35,8 @@ spec:
       - crd # cloudflared CNAME
     # https://kubernetes-sigs.github.io/external-dns/latest/docs/flags/#flags
     extraArgs:
+      # Proxy domains by default, needed for the cloudflared tunnel
+      - --cloudflare-proxied
       - --gateway-name=envoy-external
       - --gateway-namespace=network
     policy: sync
