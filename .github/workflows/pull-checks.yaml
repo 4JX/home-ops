@@ -1,24 +1,38 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
-name: Flake Checker
+name: Checks
 
 on:
   push:
+    branches:
+      - main
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  generate_matrix:
+  check_flake:
+    name: Nix
     runs-on: ubuntu-26.04
-    outputs:
-      checks: ${{ steps.gen_checks.outputs.checks }}
+    timeout-minutes: 20
     steps:
-      - &checkout-step
-        name: Clone Repository
+      - name: Clone repository
+        # https://github.com/actions/checkout#usage
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
 
-      - &install-nix-step
-        name: Install nix
+      - name: Install Nix
+        # https://github.com/cachix/install-nix-action
         uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
@@ -28,32 +42,125 @@ jobs:
           install_url: https://releases.nixos.org/nix/nix-2.36.0/install
           install_sha256: 8388dfd4d3c3a0c2dc79f764d453eafcc244255f47c93c1958f4775af22f0353
 
-      - id: gen_checks
-        run: |
-          checks=$(nix flake show --json | jq -c '.checks."x86_64-linux" | keys')
-          printf "checks=%s" "$checks" >> "${GITHUB_OUTPUT}"
-
-  build_checks:
-    needs: [generate_matrix]
-    runs-on: ubuntu-26.04
-    strategy:
-      fail-fast: false
-      max-parallel: 5
-      matrix:
-        check: ${{ fromJson(needs.generate_matrix.outputs.checks) }}
-    steps:
-      - *checkout-step
-      - *install-nix-step
-
-      - name: Build the check
-        run: nix build .#checks.x86_64-linux.${{ matrix.check }} --no-link
-
-  check_flake:
-    continue-on-error: true
-    runs-on: ubuntu-26.04
-    steps:
-      - *checkout-step
-      - *install-nix-step
-
-      - name: Run generic check
+      - name: Check flake and formatting
+        # https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-flake-check.html
         run: nix flake check --keep-going
+
+  workflows:
+    name: Workflows
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run actionlint
+        # https://github.com/rhysd/actionlint/blob/main/docs/usage.md
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+      - name: Run zizmor
+        # https://github.com/zizmorcore/zizmor-action
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+          annotations: true
+
+  flate:
+    name: Flate
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    env:
+      FLATE_PATH: ./kubernetes/apps
+      # https://github.com/home-operations/flate/tree/v0.8.2#differences-from-a-live-cluster
+      FLATE_SUPPLY: .flate/cluster-secrets.yaml
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Flate
+        # https://github.com/home-operations/flate/tree/v0.8.2/action#inputs
+        uses: home-operations/flate/action@618e44b5785f81a16f64217f0323f0934d638580 # v0.8.2
+        with:
+          cache: true
+
+      - name: Set up Pluto
+        # https://pluto.docs.fairwinds.com/#github-action-usage
+        uses: FairwindsOps/pluto/github-action@34b8b64abd66f0360a16b66c6101e03e1e648910 # v5.24.7
+
+      # Clear the action's default baseline to validate the full tree.
+      - name: Test Flux manifests
+        run: flate test all --base= --strict-substitutions
+
+      - name: Diff pull request manifests
+        # https://github.com/home-operations/flate/tree/v0.8.2#common-tasks
+        if: ${{ github.event_name == 'pull_request' }}
+        run: flate diff all --output diff > "$RUNNER_TEMP/flux.diff"
+
+      - name: Upload Flux diff
+        # https://github.com/actions/upload-artifact#usage
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: flux-diff
+          path: ${{ runner.temp }}/flux.diff
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Render Flux manifests
+        id: render
+        # https://github.com/home-operations/flate/tree/v0.8.2#common-tasks
+        run: |-
+          mkdir -p rendered
+          flate build all --base= --strict-substitutions --no-progress > rendered/flux.yaml
+
+      - name: Validate Flux resources
+        # https://github.com/yannh/kubeconform#overriding-schemas-location
+        uses: docker://ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
+        with:
+          entrypoint: /kubeconform
+          args: -strict -summary -schema-location default -schema-location https://k8s-schemas.home-operations.com/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json rendered/flux.yaml
+
+      - name: Check Flux API removals
+        if: ${{ !cancelled() && steps.render.outcome == 'success' }}
+        # https://pluto.docs.fairwinds.com/advanced/#ci-pipelines
+        # Report deprecations while failing on removals.
+        run: pluto detect rendered/flux.yaml --ignore-deprecations --output wide
+
+  bootstrap:
+    name: Bootstrap
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Pluto
+        # https://pluto.docs.fairwinds.com/#github-action-usage
+        uses: FairwindsOps/pluto/github-action@34b8b64abd66f0360a16b66c6101e03e1e648910 # v5.24.7
+
+      - name: Template bootstrap releases
+        id: render
+        # https://github.com/helmfile/helmfile-action
+        uses: helmfile/helmfile-action@62818df621e4726e3da06c567b40c55138e93281 # v2.4.9
+        with:
+          helm-plugins: ""
+          helmfile-args: --file bootstrap/helmfile/apps.yaml template --output-dir ${{ github.workspace }}/rendered/bootstrap
+
+      - name: Validate bootstrap resources
+        # https://github.com/yannh/kubeconform#overriding-schemas-location
+        uses: docker://ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
+        with:
+          entrypoint: /kubeconform
+          args: -strict -summary -schema-location default -schema-location https://k8s-schemas.home-operations.com/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json rendered/bootstrap
+
+      - name: Check bootstrap API removals
+        if: ${{ !cancelled() && steps.render.outcome == 'success' }}
+        # https://pluto.docs.fairwinds.com/advanced/#ci-pipelines
+        run: pluto detect-files --directory rendered/bootstrap --ignore-deprecations --output wide
