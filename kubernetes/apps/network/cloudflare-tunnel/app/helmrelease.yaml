@@ -69,10 +69,11 @@ spec:
               limits:
                 memory: 256Mi
     defaultPodOptions:
+      hostUsers: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
+        runAsUser: 10000
+        runAsGroup: 10000
         seccompProfile:
           type: RuntimeDefault
     # https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/configuration-file/
