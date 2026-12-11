@@ -40,11 +40,6 @@
             "**/*.sops.yaml"
             "**/*.sops.yml"
           ];
-          global.excludes = [
-            ".editorconfig"
-            "LICENSE"
-            "secrets/*"
-          ];
         };
       };
     };

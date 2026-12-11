@@ -1,4 +1,4 @@
 {{- $path := .Release.Labels | get "path" (printf "%s/app" .Release.Name) -}}
 {{- $chart := (fromYaml (readFile (printf "../../kubernetes/apps/%s/%s/helmrelease.yaml" .Release.Namespace $path))).spec.chart.spec -}}
-# Use the same immutable chart artifact as Flux, rather than resolving its tag again.
+# Use the same immutable chart artifact as Flux.
 chart: {{ printf "%s@%s" $chart.url $chart.ref.digest | quote }}

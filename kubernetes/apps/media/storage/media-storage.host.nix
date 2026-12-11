@@ -1,7 +1,7 @@
 { config, lib, ... }:
 {
   config = lib.mkIf config.local.home-ops.enable {
-    # Avoid writing volume data into the root filesystem when the HDD is absent
+    # Require the host-defined media mount before starting k3s
     systemd.services.k3s.unitConfig.RequiresMountsFor = [ "/containers/mediaserver" ];
   };
 }

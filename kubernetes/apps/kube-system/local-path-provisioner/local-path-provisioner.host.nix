@@ -4,7 +4,7 @@
     # Flux manages the replacement provisioner
     services.k3s.disable = [ "local-storage" ];
 
-    # Avoid writing volume data into the root filesystem when the SSD is absent
+    # Require the host-defined config mount before starting k3s
     systemd.services.k3s.unitConfig.RequiresMountsFor = [ "/containers/config" ];
 
     # Must match nodePathMap in app/helmrelease.yaml
