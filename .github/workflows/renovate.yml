@@ -93,6 +93,5 @@ jobs:
         # https://github.com/renovatebot/github-action#usage
         uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
         with:
-          configurationFile: .renovaterc
           token: "${{ steps.app-token.outputs.token }}"
           renovate-version: "${{ github.event.inputs.version || env.WORKFLOW_RENOVATE_VERSION }}"
