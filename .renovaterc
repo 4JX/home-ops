@@ -11,6 +11,8 @@
     "helpers:pinGitHubActionDigests",
     "mergeConfidence:all-badges",
     "local>4JX/home-ops//.renovate/autoMerge.json",
+    "local>4JX/home-ops//.renovate/authelia.json",
+    "local>4JX/home-ops//.renovate/cloudnative-pg.json",
     "local>4JX/home-ops//.renovate/commitMessage.json",
     "local>4JX/home-ops//.renovate/groups.json",
     "local>4JX/home-ops//.renovate/ignore.json",

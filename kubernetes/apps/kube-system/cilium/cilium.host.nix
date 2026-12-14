@@ -23,7 +23,7 @@
     networking.firewall.extraReversePathFilterRules = ''
       # Cilium host devices can receive traffic whose return route differs
       iifname { "cilium_host", "cilium_net" } accept
-      # Endpoint veth names use lxc*; restrict this exception to pod sources
+      # Cilium endpoint veth names use lxc*; restrict this exception to pod sources
       iifname "lxc*" ip saddr ${config.local.home-ops.podCIDR} accept
     '';
   };

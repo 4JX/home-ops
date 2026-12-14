@@ -6,3 +6,4 @@ metadata:
 data:
   CLUSTER_NAME: tilde
   CLUSTER_DOMAIN: "notdns.dev"
+  LDAP_BASE_DN: "dc=notdns,dc=dev"

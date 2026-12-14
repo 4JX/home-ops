@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ${APP}-valkey
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.4.0
+        digest: sha256:40269a78a91c82d942218a170e0f45060623566284e265e03562506287a884c1
+  interval: 30m
+  # https://bjw-s-labs.github.io/helm-charts/docs/app-template/
+  values:
+    controllers:
+      valkey:
+        replicas: 1
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: docker.io/valkey/valkey
+              tag: 9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
+            env:
+              VALKEYCLI_AUTH:
+                valueFrom:
+                  secretKeyRef:
+                    name: "{{ .Release.Name }}-secret"
+                    key: password
+            command:
+              - /bin/sh
+              - -ec
+            args:
+              # https://valkey.io/topics/security/#authentication
+              - exec valkey-server /etc/valkey/valkey.conf --requirepass "$VALKEYCLI_AUTH"
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec: &ping
+                    command:
+                      - /bin/sh
+                      - -ec
+                      - test "$(valkey-cli -h 127.0.0.1 ping)" = PONG
+                  timeoutSeconds: 5
+                  periodSeconds: 5
+                  failureThreshold: 60
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec: *ping
+                  timeoutSeconds: 5
+                  periodSeconds: 10
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec: *ping
+                  timeoutSeconds: 5
+                  periodSeconds: 10
+                  failureThreshold: 3
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+    defaultPodOptions:
+      hostUsers: false
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    service:
+      app:
+        controller: valkey
+        type: ClusterIP
+        ports:
+          redis:
+            port: 6379
+    # https://docs.cilium.io/en/stable/security/policy/layer4/#
+    networkpolicies:
+      valkey:
+        type: cilium
+        endpointSelector:
+          matchLabels:
+            app.kubernetes.io/controller: valkey
+            app.kubernetes.io/instance: ${APP}-valkey
+            app.kubernetes.io/name: ${APP}-valkey
+        ingress:
+          # Only the owning app's pods; app-template labels them with its release name
+          - fromEndpoints:
+              - matchLabels:
+                  app.kubernetes.io/name: ${APP}
+            toPorts:
+              - ports:
+                  - port: "6379"
+                    protocol: TCP
+    # https://valkey.io/topics/persistence/
+    # https://valkey.io/topics/memory-optimization/
+    configMaps:
+      config:
+        data:
+          valkey.conf: |-
+            # https://valkey.io/topics/security/#network-security
+            bind 0.0.0.0
+            # https://valkey.io/topics/security/#protected-mode
+            protected-mode yes
+            # https://valkey.io/topics/security/#network-security
+            port 6379
+            # https://valkey.io/topics/persistence/#snapshotting
+            dir /data
+            # https://valkey.io/topics/persistence/#append-only-file
+            appendonly no
+            # https://valkey.io/topics/persistence/#snapshotting
+            save 300 1
+            # https://valkey.io/topics/lru-cache/#maxmemory-configuration-directive
+            maxmemory 512mb
+            # https://valkey.io/topics/lru-cache/#eviction-policies
+            maxmemory-policy noeviction
+    # https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/persistence/
+    persistence:
+      config:
+        type: configMap
+        identifier: config
+        advancedMounts:
+          valkey:
+            app:
+              - path: /etc/valkey/valkey.conf
+                subPath: valkey.conf
+                readOnly: true
+      data:
+        accessMode: ReadWriteOnce
+        size: 512Mi
+        advancedMounts:
+          valkey:
+            app:
+              - path: /data

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "kubernetes": {
+    "managerFilePatterns": [
+      "/^kubernetes/apps/cnpg-system/cloudnative-pg/catalog/.+\\.ya?ml$/"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "Order CNPG timestamped builds while preserving the image variant and Debian release",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql"],
+      "matchFileNames": ["kubernetes/apps/cnpg-system/cloudnative-pg/catalog/**"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-(?<build>\\d+)-(?<compatibility>(?:minimal|standard|system)-[a-z][a-z0-9]*)$"
+    },
+    {
+      "description": "Keep each PostgreSQL catalog entry within its declared major version",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
+}

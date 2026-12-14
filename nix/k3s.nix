@@ -33,7 +33,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # This kubeconfig grants cluster-admin access; list trusted users only
+    # Grant users cluster admin access
     users.groups = {
       "${cfg.kubeconfigGroup}".members = cfg.kubeconfigUsers;
     };
@@ -46,9 +46,9 @@ in
 
       extraFlags = [
         "--cluster-cidr=${cfg.podCIDR}"
-        # Encrypt Secrets at rest; API access still permits reading them
+        # Encrypt Secrets at rest
         "--secrets-encryption"
-        # Keep the admin kubeconfig root-owned while sharing group read access
+        # Allow for the cluster group to read the config
         "--write-kubeconfig-mode=0640"
         "--write-kubeconfig-group=${cfg.kubeconfigGroup}"
       ];
@@ -79,12 +79,5 @@ in
         '';
       };
     };
-
-    warnings = [
-      ''
-        home-ops: TCP/6443 is currently open on every host interface; restrict it
-        to the management interface when the final machine's interface is known.
-      ''
-    ];
   };
 }

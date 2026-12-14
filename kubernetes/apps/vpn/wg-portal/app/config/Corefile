@@ -1,0 +1,18 @@
+# Peers' DNS, on wg0's 10.44.0.1:53
+i.${CLUSTER_DOMAIN}:53 {
+    errors
+    # HTTPRoutes only, via envoy-vpn's ClusterIP
+    k8s_gateway i.${CLUSTER_DOMAIN} {
+        resources HTTPRoute
+    }
+}
+
+# Everything else goes to Cloudflare over DoH
+# https://coredns.io/plugins/forward/
+.:53 {
+    errors
+    cache 30
+    forward . https://1.1.1.1 https://1.0.0.1 {
+        tls_servername cloudflare-dns.com
+    }
+}

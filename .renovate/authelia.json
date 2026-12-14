@@ -1,0 +1,32 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^kubernetes/apps/security/authelia/app/config/configuration\\.yml$/"
+      ],
+      "matchStrings": [
+        "# yaml-language-server: \\$schema=https://raw\\.githubusercontent\\.com/authelia/authelia/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/docs/static/schemas/v\\d+\\.\\d+/json-schema/configuration\\.json"
+      ],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "ghcr.io/authelia/authelia",
+      "versioningTemplate": "docker",
+      "autoReplaceStringTemplate": "# yaml-language-server: $schema=https://raw.githubusercontent.com/authelia/authelia/v{{{newValue}}}/docs/static/schemas/v{{{newMajor}}}.{{{newMinor}}}/json-schema/configuration.json"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Update the Authelia image and configuration schema together",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/authelia/authelia"],
+      "groupName": "Authelia"
+    },
+    {
+      "description": "Keep image digests out of the configuration schema URL",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["ghcr.io/authelia/authelia"],
+      "pinDigests": false
+    }
+  ]
+}

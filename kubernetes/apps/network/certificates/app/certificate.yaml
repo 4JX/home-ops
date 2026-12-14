@@ -8,6 +8,7 @@ spec:
   dnsNames:
     - ${CLUSTER_DOMAIN}
     - "*.${CLUSTER_DOMAIN}"
+    - "*.i.${CLUSTER_DOMAIN}"
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer

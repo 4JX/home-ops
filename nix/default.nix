@@ -3,6 +3,7 @@
 {
   imports = [
     (import ./k3s.nix { inherit kubePackages; })
+    ./vpn-client.nix
   ]
   # Application host requirements live beside their Kubernetes configuration
   ++ lib.fileset.toList (

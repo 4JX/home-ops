@@ -1,0 +1,212 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: lldap
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.4.0
+        digest: sha256:40269a78a91c82d942218a170e0f45060623566284e265e03562506287a884c1
+  interval: 30m
+
+  values:
+    controllers:
+      lldap:
+        replicas: 1
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/lldap/lldap
+              tag: v0.6.2@sha256:9e605a66c02514bfcffd1b67cafb1e98d50992216bb2871d7ae44622047dd09d
+            # Skip the image's root entrypoint, run the server as non-root
+            command:
+              - /app/lldap
+            args:
+              - run
+              - --config-file
+              - /config/lldap_config.toml
+
+            # lldap_config.toml + LLDAP_* for configuration
+            # https://github.com/lldap/lldap/blob/v0.6.2/lldap_config.docker_template.toml
+            envFrom:
+              # Secrets LLDAP uses: JWT secret, key seed, admin password
+              - secretRef:
+                  name: lldap-secret
+            env:
+              # Values from CNPG and cluster-settings
+              LLDAP_DATABASE_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: lldap-postgres-app
+                    key: uri
+              LLDAP_LDAP_BASE_DN: ${LDAP_BASE_DN}
+              # Admin user name, also bootstrap.sh's default
+              LLDAP_LDAP_USER_DN: admin
+              LLDAP_LDAP_USER_EMAIL: admin@${CLUSTER_DOMAIN}
+              # Admin password follows lldap-secret, reset on every start
+              LLDAP_FORCE_LDAP_USER_PASS_RESET: always
+              # Base for generated links, e.g. password reset emails
+              LLDAP_HTTP_URL: https://lldap.i.${CLUSTER_DOMAIN}
+
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: &ldap-port 3890
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: &http-port 17170
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: *ldap-port
+                  periodSeconds: 5
+                  failureThreshold: 60
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+
+          # Applies bootstrap/users.json on pod start
+          # https://github.com/lldap/lldap/blob/v0.6.2/example_configs/bootstrap/bootstrap.md
+          bootstrap:
+            image:
+              repository: ghcr.io/lldap/lldap
+              tag: v0.6.2@sha256:9e605a66c02514bfcffd1b67cafb1e98d50992216bb2871d7ae44622047dd09d
+            command: [bash, -c, /app/bootstrap.sh && exec sleep infinity]
+
+            # Script defaults cover the URL, admin user and config directory
+            env:
+              LLDAP_ADMIN_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: lldap-secret
+                    key: LLDAP_LDAP_USER_PASS
+
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+
+    service:
+      app:
+        controller: lldap
+        ports:
+          http:
+            port: *http-port
+          ldap:
+            port: *ldap-port
+
+    route:
+      app:
+        parentRefs:
+          - name: envoy-vpn
+            namespace: network
+            sectionName: https
+        hostnames:
+          - lldap.i.${CLUSTER_DOMAIN}
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *http-port
+
+    configMaps:
+      config:
+        data:
+          lldap_config.toml: |-
+            ldap_host = "0.0.0.0"
+            ldap_port = 3890
+            http_host = "0.0.0.0"
+            http_port = 17170
+
+    persistence:
+      config:
+        type: configMap
+        identifier: config
+        advancedMounts:
+          lldap:
+            app:
+              - path: /config/lldap_config.toml
+                subPath: lldap_config.toml
+                readOnly: true
+      # groups.json and users.json, at the script's default config directories
+      bootstrap-groups:
+        type: configMap
+        name: lldap-bootstrap
+        items:
+          - key: groups.json
+            path: groups.json
+        advancedMounts:
+          lldap:
+            bootstrap:
+              - path: /bootstrap/group-configs
+                readOnly: true
+      bootstrap-users:
+        type: configMap
+        name: lldap-bootstrap
+        items:
+          - key: users.json
+            path: users.json
+        advancedMounts:
+          lldap:
+            bootstrap:
+              - path: /bootstrap/user-configs
+                readOnly: true
+      # User passwords for users.json's password_file
+      bootstrap-secrets:
+        type: secret
+        name: lldap-user-passwords-secret
+        advancedMounts:
+          lldap:
+            bootstrap:
+              - path: /bootstrap/secrets
+                readOnly: true
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          lldap:
+            app:
+              - path: /tmp
+            bootstrap:
+              - path: /tmp
+
+    defaultPodOptions:
+      hostUsers: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10000
+        runAsGroup: 10000
+        seccompProfile:
+          type: RuntimeDefault

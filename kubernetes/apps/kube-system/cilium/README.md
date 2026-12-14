@@ -21,7 +21,6 @@ endpoint directly. HTTP routing is handled by
 
 The [address pool](config/lb-pool.yaml) allocates LAN addresses to LoadBalancer
 Services; the [L2 policy](config/l2-announcement-policy.yaml) advertises them to
-LAN clients. Pool addresses must stay outside the router's DHCP range.
-L2 announcements require cluster-wide Service forwarding.
+LAN clients via L2 announcements with cluster-wide Service forwarding.
 
 **Reference** · [LoadBalancer IPAM](https://docs.cilium.io/en/stable/network/lb-ipam/) · [L2 announcements](https://docs.cilium.io/en/stable/network/l2-announcements/)

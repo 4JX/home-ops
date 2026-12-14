@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: wg-portal-database
+spec:
+  # Reference "wait" pattern: https://github.com/onedr0p/home-ops/blob/main/kubernetes/apps/kritika-system/kritika/ks.yaml
+  dependsOn:
+    - name: cloudnative-pg-catalog
+      namespace: cnpg-system
+    - name: local-path-provisioner
+      namespace: kube-system
+  healthChecks:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: wgportal-postgres
+      namespace: vpn
+  # kstatus does not read CNPG's Ready condition on its own
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
+  interval: 1h
+  path: ./kubernetes/apps/vpn/wg-portal/database
+  postBuild:
+    substitute:
+      # No hyphen: also the PostgreSQL database and owner name
+      APP: wgportal
+      CNPG_MAJOR: "19"
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: wg-portal
+  targetNamespace: vpn
+  timeout: 10m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: wg-portal
+spec:
+  dependsOn:
+    # envoy-vpn, for k8s_gateway and peer traffic
+    - name: envoy-gateway-config
+      namespace: network
+    - name: wg-portal-database
+  interval: 1h
+  path: ./kubernetes/apps/vpn/wg-portal/app
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-settings
+        optional: false
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: wg-portal
+  targetNamespace: vpn
+  timeout: 5m
+  wait: true

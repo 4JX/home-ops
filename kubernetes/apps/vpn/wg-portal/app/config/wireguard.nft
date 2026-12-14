@@ -1,0 +1,27 @@
+# Applied by bootstrap.sh
+
+# Clear the previous table
+table ip wireguard
+delete table ip wireguard
+
+table ip wireguard {
+    # Peers: DNS sidecar only
+    chain input {
+        type filter hook input priority filter; policy accept;
+        iifname "wg0" meta l4proto { tcp, udp } th dport 53 accept
+        iifname "wg0" drop
+    }
+
+    # Peers: HTTPS to Services (k3s Service CIDR)
+    chain forward {
+        type filter hook forward priority filter; policy accept;
+        iifname "wg0" oifname "eth0" ip daddr 10.43.0.0/16 tcp dport 443 accept
+        iifname "wg0" drop
+    }
+
+    # Cilium only accepts the pod's own address as source
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        iifname "wg0" oifname "eth0" masquerade
+    }
+}

@@ -1,0 +1,160 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: authelia
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.4.0
+        digest: sha256:40269a78a91c82d942218a170e0f45060623566284e265e03562506287a884c1
+  interval: 30m
+
+  values:
+    controllers:
+      authelia:
+        replicas: 1
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/authelia/authelia
+              tag: 4.39.28@sha256:bd97cff4fcbf715b5ff1f9ae286afbe6033afce385302520b0368122d43a6f54
+            args:
+              - --config
+              - /config/configuration.yml
+
+            # configuration.yml + AUTHELIA_* for configuration
+            # https://www.authelia.com/configuration/methods/environment/
+            envFrom:
+              # Secrets Authelia uses: session, storage encryption, OIDC HMAC, reset JWT
+              - secretRef:
+                  name: authelia-env-secret
+            env:
+              # Enables templating to let configuration.yml read the OIDC signing key with {{ secret }}
+              X_AUTHELIA_CONFIG_FILTERS: template
+              # Credentials owned by LLDAP, Valkey and CNPG
+              AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: lldap-user-passwords-secret
+                    key: authelia
+              AUTHELIA_SESSION_REDIS_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: authelia-valkey-secret
+                    key: password
+              AUTHELIA_STORAGE_POSTGRES_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: authelia-postgres-app
+                    key: password
+
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: &api_port 9091
+              readiness: *probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *api_port
+                  periodSeconds: 5
+                  failureThreshold: 60
+
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
+
+    service:
+      app:
+        controller: authelia
+        ports:
+          http:
+            port: *api_port
+
+    route:
+      app:
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+            sectionName: https
+        hostnames:
+          - auth.${CLUSTER_DOMAIN}
+        rules:
+          - backendRefs:
+              - identifier: app
+
+    persistence:
+      config:
+        type: configMap
+        name: authelia-config
+        advancedMounts:
+          authelia:
+            app:
+              - path: /config/configuration.yml
+                subPath: configuration.yml
+                readOnly: true
+      # certificates_directory: CNPG's CA for PostgreSQL
+      certificates:
+        type: secret
+        name: authelia-postgres-ca
+        items:
+          - key: ca.crt
+            path: postgres.crt
+        advancedMounts:
+          authelia:
+            app:
+              - path: /certificates
+                readOnly: true
+      # OIDC signing key for configuration.yml
+      # https://www.authelia.com/configuration/identity-providers/openid-connect/provider/#key
+      oidc:
+        type: secret
+        name: authelia-oidc-secret
+        items:
+          - key: jwks.pem
+            path: jwks.pem
+        advancedMounts:
+          authelia:
+            app:
+              - path: /secrets/oidc
+                readOnly: true
+      # Filesystem notifier output, since the root filesystem is read-only
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          authelia:
+            app:
+              - path: /tmp
+
+    defaultPodOptions:
+      hostUsers: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10000
+        runAsGroup: 10000
+        seccompProfile:
+          type: RuntimeDefault

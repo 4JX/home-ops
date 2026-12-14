@@ -73,6 +73,10 @@ jobs:
     timeout-minutes: 20
     env:
       FLATE_PATH: ./kubernetes/apps
+      # Without cluster discovery, app-template falls back to HTTPRoute v1alpha2
+      # k8s-schemas for kubeconform only has v1beta1 and v1
+      # Regardless, set it to what the cluster actually uses
+      FLATE_API_VERSIONS: gateway.networking.k8s.io/v1/HTTPRoute
       # https://github.com/home-operations/flate/tree/v0.8.2#differences-from-a-live-cluster
       FLATE_SUPPLY: .flate/cluster-secrets.yaml
     steps:

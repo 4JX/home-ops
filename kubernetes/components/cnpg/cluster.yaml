@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: ${APP}-postgres
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  # https://cloudnative-pg.io/docs/1.31/quickstart/
+  # Primarily for upgrades and instance failures; both replicas share one node.
+  instances: 2
+  # https://cloudnative-pg.io/docs/1.31/image_catalog/
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: postgres
+    major: ${CNPG_MAJOR}
+  enableSuperuserAccess: false
+  # https://cloudnative-pg.io/docs/1.31/kubernetes_upgrade/
+  enablePDB: true
+  # https://cloudnative-pg.io/docs/1.31/bootstrap/#bootstrap-an-empty-cluster-initdb
+  bootstrap:
+    initdb:
+      database: ${APP}
+      owner: ${APP}
+  # https://cloudnative-pg.io/docs/1.31/storage/
+  storage:
+    storageClass: local-path
+    size: ${CNPG_CAPACITY:=5Gi}
+  # https://cloudnative-pg.io/docs/1.31/resource_management/
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi

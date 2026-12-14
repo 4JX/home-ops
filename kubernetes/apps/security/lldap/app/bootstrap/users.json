@@ -1,0 +1,7 @@
+{
+  "id": "authelia",
+  "email": "authelia@${CLUSTER_DOMAIN}",
+  "displayName": "Authelia",
+  "password_file": "/bootstrap/secrets/authelia",
+  "groups": ["lldap_strict_readonly"]
+}

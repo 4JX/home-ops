@@ -24,8 +24,9 @@ define the controller distribution, Git sync, and controller patches.
 ## Application sources
 
 The [ArtifactGenerator](artifactgenerator.yaml) splits the repository into
-application source artifacts. Each application's Kustomizations use its artifact
-to apply manifests and Helm releases.
+application source artifacts named after each app. Each artifact contains the
+app directory and shared components. Application Kustomizations reference their
+artifact through `sourceRef`.
 
 **Reference** · [ArtifactGenerator](https://fluxcd.io/flux/components/source/artifactgenerators/) · [Kustomization](https://fluxcd.io/flux/components/kustomize/kustomizations/) · [HelmRelease](https://fluxcd.io/flux/components/helm/helmreleases/)
 
@@ -41,8 +42,8 @@ controller's default private key.
 ### Cluster settings
 
 The [substitutions component](../../components/substitutions/) contains a
-`cluster-settings` ConfigMap. The `cert-manager`, `default`, and `network`
-namespace Kustomizations include it to create a copy in each consumer namespace.
-Applications reference their local ConfigMap through `postBuild.substituteFrom`.
+`cluster-settings` ConfigMap shared by the `cert-manager`, `default`, `network`,
+and `security` namespaces. Namespace Kustomizations create local copies;
+applications consume them through `postBuild.substituteFrom`.
 
 **Reference** · [Post-build substitution](https://fluxcd.io/flux/components/kustomize/kustomizations/#post-build-variable-substitution)

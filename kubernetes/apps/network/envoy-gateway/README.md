@@ -17,6 +17,10 @@ application routes live alongside their workloads.
 [cert-manager](../../cert-manager/cert-manager/) handles certificate issuance
 and renewal.
 
+`envoy-external` serves public routes through Cloudflare Tunnel. `envoy-vpn`
+serves `*.i.${CLUSTER_DOMAIN}` on a ClusterIP only, reached over
+[WireGuard](../../vpn/wg-portal/).
+
 **Reference** · [Gateway API docs](https://gateway-api.sigs.k8s.io/) · [HTTP routing](https://gateway.envoyproxy.io/docs/tasks/traffic/http-routing/) · [Routes across namespaces](https://gateway-api.sigs.k8s.io/guides/multiple-ns/) · [TLS](https://gateway-api.sigs.k8s.io/guides/tls/)
 
 **Gateway API reference** · [kubespec](https://kubespec.dev/gateway-api) · [Upstream](https://gateway-api.sigs.k8s.io/reference/spec/)
