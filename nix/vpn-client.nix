@@ -11,9 +11,25 @@
       sopsFile = ../bootstrap/wireguard/tilde.conf;
     };
 
+    sops.secrets.wg-tilde-lan = {
+      format = "binary";
+      sopsFile = ../bootstrap/wireguard/tilde-lan.conf;
+    };
+
     networking.wg-quick.interfaces.tilde = {
       autostart = false;
       configFile = config.sops.secrets.wg-tilde.path;
+    };
+
+    networking.wg-quick.interfaces.tilde-lan = {
+      autostart = false;
+      configFile = config.sops.secrets.wg-tilde-lan.path;
+    };
+
+    # Both profiles use the same peer address and routes.
+    systemd.services.wg-quick-tilde-lan = {
+      conflicts = [ "wg-quick-tilde.service" ];
+      after = [ "wg-quick-tilde.service" ];
     };
   };
 }
