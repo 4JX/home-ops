@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Notebook
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/site/**
+      - quartz.config.yaml
+      - quartz/styles/custom.scss
+      - .github/workflows/pages.yaml
+  pull_request:
+    paths:
+      - docs/site/**
+      - quartz.config.yaml
+      - quartz/styles/custom.scss
+      - .github/workflows/pages.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: quartz-community/action@3bece8acc3f94316e0f0962d70d22f98125c52bc # v1.0.2
+        with:
+          directory: docs/site
+          quartz-version: 5.5.0
+          upload-pages-artifact: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

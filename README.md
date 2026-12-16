@@ -42,6 +42,7 @@
 </p>
 
 **[Overview](#overview)** &nbsp;·&nbsp;
+**[Notebook](https://4jx.github.io/home-ops/)** &nbsp;·&nbsp;
 **[Layout](#repository-layout)** &nbsp;·&nbsp;
 **[The setup](#the-setup)** &nbsp;·&nbsp;
 **[Thanks](#thanks)**
@@ -60,6 +61,7 @@ node, with the host configuration, apps, and automation all kept in Git.
 ```sh
 .
 ├── bootstrap/         # Initial networking and Flux installation
+├── docs/site/         # Public notebook (see docs/notebook.md)
 ├── kubernetes/apps/   # Applications grouped by namespace
 └── nix/               # NixOS host configuration
 ```

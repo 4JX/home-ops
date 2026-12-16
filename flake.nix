@@ -41,12 +41,49 @@
       systems = [ "x86_64-linux" ];
 
       perSystem =
-        { config, pkgs, ... }:
+        {
+          config,
+          pkgs,
+          ...
+        }:
         {
           devShells.default = pkgs.mkShell {
             packages =
               cliPackages pkgs ++ kubePackages pkgs ++ lintPackages pkgs ++ [ config.treefmt.build.wrapper ];
           };
+
+          devShells.site =
+            let
+              quartz = pkgs.fetchzip {
+                url = "https://codeload.github.com/jackyzha0/quartz/tar.gz/refs/tags/v5.5.0";
+                extension = "tar.gz";
+                hash = "sha256-LVMfNC1w8eNca90nHdqAl8hROam492uagFAs78IlMN0=";
+              };
+              tools = [
+                pkgs.git
+                pkgs.nodejs_24
+              ];
+            in
+            pkgs.mkShell {
+              packages = tools ++ [
+                (pkgs.writeShellApplication {
+                  name = "site";
+                  runtimeInputs = tools;
+                  text = ''
+                    repo=$(git rev-parse --show-toplevel)
+                    work=$(mktemp -d)
+                    trap 'rm -rf "$work"' EXIT
+                    cd "$work"
+                    cp -R --no-preserve=mode ${quartz}/. .
+                    cp "$repo/quartz.config.yaml" .
+                    cp "$repo/quartz/styles/custom.scss" quartz/styles/
+                    npm ci --prefer-offline --no-audit --no-fund
+                    node quartz/bootstrap-cli.mjs plugin install
+                    node quartz/bootstrap-cli.mjs build -d "$repo/docs/site" --serve "$@"
+                  '';
+                })
+              ];
+            };
         };
 
       flake = {

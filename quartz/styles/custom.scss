@@ -1,0 +1,106 @@
+// Plastic light adaptation. The names match the original dark palette below.
+:root {
+  --sunglo: #b1364a;
+  --fountain-blue: #116d78;
+  --cornflower-blue: #225f99;
+  --olivine: #387029;
+  --whiskey: #984e20;
+  --harvest-gold: #805d13;
+  --lavender: #803e9b;
+  --shuttle-gray: #667082;
+  --cadet-blue: #414b5b;
+  --ghost: #212a39;
+
+  --bunker: #cdd4df;
+  --woodsmoke: #eef1f6;
+  --shark: #fafbfd;
+  --dodger-blue: #005fc5;
+  --rob-roy: #896000;
+  --valencia: #b03028;
+}
+
+// Plastic — https://plastic.wstone.uk/
+:root[saved-theme="dark"] {
+  --sunglo: #e06c75;
+  --fountain-blue: #56b6c2;
+  --cornflower-blue: #61afef;
+  --olivine: #98c379;
+  --whiskey: #d19a66;
+  --harvest-gold: #e5c07b;
+  --lavender: #b57edc;
+  --shuttle-gray: #5f6672;
+  --cadet-blue: #a9b2c3;
+  --ghost: #c6ccd7;
+
+  --bunker: #0d1117;
+  --woodsmoke: #181a1f;
+  --shark: #21252b;
+  --dodger-blue: #1085ff;
+  --rob-roy: #e9d16c;
+  --valencia: #d74e42;
+}
+
+// Quartz uses --light for the page background in both modes.
+:root {
+  --light: var(--shark);
+  --lightgray: color-mix(in srgb, var(--shark) 75%, var(--shuttle-gray));
+  --gray: color-mix(in srgb, var(--shuttle-gray), var(--cadet-blue));
+  --darkgray: var(--cadet-blue);
+  --dark: var(--ghost);
+  --secondary: var(--cornflower-blue);
+  --tertiary: var(--fountain-blue);
+  --highlight: color-mix(in srgb, var(--cornflower-blue) 15%, transparent);
+  --textHighlight: color-mix(in srgb, var(--harvest-gold) 25%, transparent);
+}
+
+.manpage {
+  container-type: inline-size;
+  font: 0.95rem/1.6 var(--codeFont);
+  padding: clamp(1rem, 3%, 2rem);
+  border: 1px solid var(--lightgray);
+  border-radius: 5px;
+
+  .manpage-title {
+    display: flex;
+    justify-content: space-between;
+    text-align: center;
+
+    strong {
+      color: var(--lavender);
+    }
+  }
+
+  .command {
+    color: var(--olivine);
+  }
+
+  .flag {
+    color: var(--fountain-blue);
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  dt {
+    color: var(--cornflower-blue);
+    margin-top: 1.25em;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0 0 0 clamp(2ch, 5%, 4ch);
+    text-wrap: pretty;
+  }
+
+  @container (width < 52ch) {
+    .manpage-title {
+      flex-direction: column;
+      text-wrap: balance;
+
+      [aria-hidden] {
+        display: none;
+      }
+    }
+  }
+}

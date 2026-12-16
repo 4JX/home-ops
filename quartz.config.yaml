@@ -1,0 +1,17 @@
+# https://quartz.jzhao.xyz/configuration#extending-the-default-configuration
+extends: default
+configuration:
+  pageTitle: tilde
+  pageTitleSuffix: " · tilde"
+  baseUrl: 4jx.github.io/home-ops
+  analytics: null
+  # https://quartz.jzhao.xyz/plugins/crawllinks
+  links:
+    openLinksInNewTab: true
+  # https://quartz.jzhao.xyz/plugins/fonts
+  fonts:
+    fontOrigin: selfHosted
+plugins:
+  # https://quartz.jzhao.xyz/plugins/footer
+  - source: "@quartz-community/footer"
+    enabled: false
