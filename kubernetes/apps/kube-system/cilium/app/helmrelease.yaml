@@ -50,3 +50,9 @@ spec:
       # Single-node cluster (luna)
       replicas: 1
     rollOutCiliumPods: true
+    socketLB:
+      # This breaks wg-portal's wireguard connection
+      # WireGuard bypasses cilium socket level LoadBalancing (service to pod translation)
+      # as the connection is started remotely without a local connect() call.
+      # Translate ClusterIPs per packet for better compatibility overall
+      hostNamespaceOnly: true
