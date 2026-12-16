@@ -7,6 +7,9 @@ metadata:
     external-dns.kubernetes.io/target: external.${CLUSTER_DOMAIN}
 spec:
   gatewayClassName: envoy
+  infrastructure:
+    annotations:
+      lbipam.cilium.io/ips: 192.168.1.100
   listeners:
     - name: http
       protocol: HTTP
