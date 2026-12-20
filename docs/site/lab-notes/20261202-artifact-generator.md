@@ -9,7 +9,7 @@ The original base of this repository is from somewhere in July, when I originall
 
 ## The problem
 
-When [Flux](../docs/fluxcd.md) picks up a new commit, the `flux-system` [GitRepository](https://fluxcd.io/flux/components/source/gitrepositories/) gets a new revision. The Kustomization of the same name starts reconciling, as does every other Kustomization I had pointing at that GitRepository, even if the outcome is just to decide nothing has changed.
+When [Flux](../docs/fluxcd.md) picks up a new commit, the `flux-system` [GitRepository](https://fluxcd.io/flux/components/source/gitrepositories/) gets a new revision. The Kustomization of the same name starts reconciling, as does every other Kustomization pointing at that GitRepository, even if the outcome is just to decide nothing has changed.
 
 ```yaml
 path: ./kubernetes/apps/kube-system/cilium/app
@@ -50,4 +50,4 @@ sourceRef:
   name: envoy-gateway
 ```
 
-I also copy all of [`kubernetes/components`](https://github.com/4JX/home-ops/tree/160c69b960249a7cc275b730387fb657fbc1ae9c/kubernetes/components) into every artifact. That way [Authelia's database Kustomization](https://github.com/4JX/home-ops/blob/160c69b960249a7cc275b730387fb657fbc1ae9c/kubernetes/apps/security/authelia/database/kustomization.yaml#L4-L6) can still find PostgreSQL and Valkey at the same relative paths.
+The `ArtifactGenerator` also copies all of [`kubernetes/components`](https://github.com/4JX/home-ops/tree/160c69b960249a7cc275b730387fb657fbc1ae9c/kubernetes/components) into every artifact. That way [app Kustomizations like Authelia](https://github.com/4JX/home-ops/blob/160c69b960249a7cc275b730387fb657fbc1ae9c/kubernetes/apps/security/authelia/database/kustomization.yaml#L4-L6) can still find PostgreSQL and Valkey at the same relative paths.

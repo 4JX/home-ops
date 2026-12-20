@@ -61,7 +61,7 @@ node, with the host configuration, apps, and automation all kept in Git.
 ```sh
 .
 ├── bootstrap/         # Initial networking and Flux installation
-├── docs/site/         # Public notebook (see docs/notebook.md)
+├── docs/site/         # Public notes and docs
 ├── kubernetes/apps/   # Applications grouped by namespace
 └── nix/               # NixOS host configuration
 ```
