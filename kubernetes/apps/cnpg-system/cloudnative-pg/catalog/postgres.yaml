@@ -8,4 +8,4 @@ spec:
   # https://github.com/cloudnative-pg/artifacts/blob/main/image-catalogs/catalog-minimal-trixie.yaml
   images:
     - major: 19
-      image: ghcr.io/cloudnative-pg/postgresql:19.0-202612140810-minimal-trixie@sha256:bd26815770c863bc4b93365fa90a978b7c82003e4795bd371250cecc5de6637b
+      image: ghcr.io/cloudnative-pg/postgresql:19.0-202612210809-minimal-trixie@sha256:fadec19fa20bff42f0bdeeb340b990b1f82fcd15510b8dcc942f9f362a893206
