@@ -60,7 +60,7 @@ node, with the host configuration, apps, and automation all kept in Git.
 
 ```sh
 .
-├── bootstrap/         # Initial networking and Flux installation
+├── bootstrap/         # Disk provisioning, networking and Flux installation
 ├── docs/site/         # Public notes and docs
 ├── kubernetes/apps/   # Applications grouped by namespace
 └── nix/               # NixOS host configuration
@@ -137,6 +137,6 @@ and the setups shared by the
 [externaldns]: kubernetes/apps/network/external-dns/
 [flux-secrets]: kubernetes/apps/flux-system/#secrets
 [gitops configuration]: kubernetes/apps/flux-system/
-[host]: nix/k3s.nix
+[host]: nix/default.nix
 [local-path provisioner]: kubernetes/apps/kube-system/local-path-provisioner/
 [reloader]: kubernetes/apps/kube-system/reloader/

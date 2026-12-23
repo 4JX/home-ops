@@ -8,7 +8,7 @@ spec:
   dependsOn:
     - name: cloudnative-pg-catalog
       namespace: cnpg-system
-    - name: local-path-provisioner
+    - name: openebs
       namespace: kube-system
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1

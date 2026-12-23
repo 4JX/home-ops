@@ -21,7 +21,7 @@ peer ── UDP 51820 ─▶ 192.168.1.120 ─▶ wg-portal pod (wg0 10.44.0.1)
 | Secrets | [wg-portal-secret](app/secret.sops.yaml): admin, web, database encryption, WireGuard and OIDC secrets |
 | PostgreSQL | `wgportal-postgres`, from [database/](database/) |
 | Peer defaults | DNS `10.44.0.1` + `AllowedIPs` for the tunnel and Service CIDR, set in [bootstrap.sh](app/config/bootstrap.sh) |
-| Bootstrap peer | `10.44.0.2`, a device importing the `home-ops` NixOS module and setting `local.home-ops.vpn-client.enable = true`. The client requires sops-nix. |
+| Bootstrap peer | `10.44.0.2`, a device importing `inputs.home-ops.nixosModules.bootstrap-vpn-client` and setting `local.home-ops.bootstrap-vpn-client.enable = true`. The client requires sops-nix. |
 | DNS | [Corefile](app/config/Corefile): the private zone for HTTPRoutes, everything else to Cloudflare over DoH |
 | Firewall | [wireguard.nft](app/config/wireguard.nft): peers reach DNS and HTTPS on Services. [CiliumNetworkPolicy](app/helmrelease.yaml): in the cluster, that HTTPS reaches only envoy-vpn |
 | OIDC | Client of Authelia for `wg_portal_user` and `wg_portal_admin` members, the latter as portal admins |

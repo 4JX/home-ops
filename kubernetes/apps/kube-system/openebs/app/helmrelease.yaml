@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openebs
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      url: oci://ghcr.io/openebs/charts/openebs
+      ref:
+        tag: 4.6.2
+        digest: sha256:00aef696af02ef2862da07c564a12b0f10c27cf9fc225462991f0dcf76d57d17
+  install:
+    crds: CreateReplace
+  interval: 30m
+  upgrade:
+    crds: CreateReplace
+  # https://openebs.io/docs/user-guides/local-storage-user-guide/local-pv-zfs/zfs-overview
+  # https://openebs.io/docs/quickstart-guide/installation
+  # https://github.com/openebs/openebs/blob/main/charts/README.md#values
+  values:
+    # By default the chart enables all engines
+    engines:
+      local:
+        hostpath:
+          enabled: false
+        lvm:
+          enabled: false
+        rawfile:
+          enabled: false
+        zfs:
+          enabled: true
+      replicated:
+        mayastor:
+          enabled: false
+    alloy:
+      enabled: false
+    loki:
+      enabled: false
+    # https://github.com/openebs/zfs-localpv/blob/develop/deploy/helm/charts/values.yaml
+    zfs-localpv:
+      # Disable upstream analytics
+      analytics:
+        enabled: false
+      zfs:
+        # Point to the zfs executable on NixOS
+        bin: /run/current-system/sw/bin/zfs
+      zfsNode:
+        encrKeysDir: /var/lib/openebs/keys
+        allowedTopologyKeys: kubernetes.io/hostname,openebs.io/nodeid

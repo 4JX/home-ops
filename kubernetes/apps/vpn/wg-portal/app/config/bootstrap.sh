@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# postStart: firewall rules, then create or update wg0 and the first peer through the API
+# postStart: configure firewall rules + create or update wg0 and the first peer through the API
 # Plain $var: Flux substitutes braced variables
 set -euo pipefail
 
@@ -36,8 +36,7 @@ JSON
 curl -sfu "$auth" -X PUT --json "$interface" "$api/by-id/wg0" >/dev/null ||
   curl -sfu "$auth" -X POST --json "$interface" "$api/new" >/dev/null
 
-# First peer, for reaching the portal before anyone signs in
-# Its private key and client config stay on the device
+# "Break glass" peer used to bootstrap the cluster and handle any mishap
 peer_api=http://localhost:8888/api/v1/peer
 peer_key=ac7PGMFlP9mALRs+5wtfZ11UdR65Gjf2Z+iyg6khikQ=
 peer=$(cat <<JSON

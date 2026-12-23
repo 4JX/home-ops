@@ -1,3 +1,24 @@
+[tasks.disko]
+description = "Preview or provision a host's Disko layout"
+dir = "{{config_root}}/.."
+usage = '''
+arg "[host]" help="Host directory under nix/hosts (defaults to the current hostname)"
+flag "--apply" help="Erase the declared disks and provision the layout"
+'''
+run = '''
+layout="./nix/hosts/${usage_host:-$(hostname)}/disko.nix"
+if [[ ! -f "$layout" ]]; then
+    echo "No Disko layout at $layout" >&2
+    exit 1
+fi
+cmd=(nix run .#disko -- --mode destroy,format,mount)
+if [[ "${usage_apply:-false}" == true ]]; then
+    sudo "${cmd[@]}" "$layout"
+else
+    "${cmd[@]}" --dry-run "$layout"
+fi
+'''
+
 [tasks.cloudflare-tunnel]
 description = "Create a locally managed Cloudflare Tunnel and print its token"
 dir = "{{config_root}}/.."

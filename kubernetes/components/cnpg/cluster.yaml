@@ -25,8 +25,8 @@ spec:
       owner: ${APP}
   # https://cloudnative-pg.io/docs/1.31/storage/
   storage:
-    storageClass: local-path
-    size: ${CNPG_CAPACITY:=5Gi}
+    storageClass: openebs-zfs-postgres
+    size: ${CNPG_CAPACITY:=1Gi}
   # https://cloudnative-pg.io/docs/1.31/resource_management/
   resources:
     requests:

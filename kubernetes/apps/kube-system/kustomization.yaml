@@ -6,4 +6,5 @@ resources:
   - ./namespace.yaml
   - ./cilium/ks.yaml
   - ./local-path-provisioner/ks.yaml
+  - ./openebs/ks.yaml
   - ./reloader/ks.yaml
