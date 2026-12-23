@@ -11,17 +11,29 @@
         pkgs.age
         pkgs.cloudflared
         pkgs.mise
+        pkgs.nix-update
         pkgs.sops
         pkgs.yq-go
       ];
-      kubePackages = pkgs: [
-        (pkgs.callPackage ./flate.nix { })
-        pkgs.helmfile
-        pkgs.k9s
-        pkgs.kubectl
-        pkgs.kubernetes-helm
-        pkgs.sofka
-      ];
+      customPackages = pkgs: {
+        flate = pkgs.callPackage ./pkgs/flate.nix { };
+        korb = pkgs.callPackage ./pkgs/korb.nix { };
+      };
+      kubePackages =
+        pkgs:
+        let
+          custom = customPackages pkgs;
+        in
+        [
+          custom.flate
+          pkgs.helmfile
+          pkgs.k9s
+          custom.korb
+          pkgs.kubectl
+          pkgs.kubernetes-helm
+          pkgs.pv-migrate
+          pkgs.sofka
+        ];
       lintPackages = pkgs: [
         pkgs.actionlint
         pkgs.deadnix
@@ -47,6 +59,10 @@
           ...
         }:
         {
+          packages = customPackages pkgs // {
+            disko = inputs.disko.packages.${pkgs.stdenv.hostPlatform.system}.disko;
+          };
+
           devShells.default = pkgs.mkShell {
             packages =
               cliPackages pkgs ++ kubePackages pkgs ++ lintPackages pkgs ++ [ config.treefmt.build.wrapper ];
@@ -85,24 +101,22 @@
               ];
             };
         };
-
-      flake = {
-        nixosModules = {
-          home-ops =
-            { pkgs, ... }:
-            {
-              imports = [
-                (import ./nix {
-                  kubePackages = kubePackages inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-                })
-              ];
-            };
-        };
+    }
+    # flake-parts treats each nixosModules entry as a single module.
+    // {
+      nixosModules = import ./nix {
+        inherit (inputs) disko nixpkgs;
+        inherit kubePackages;
       };
     };
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+
+    disko = {
+      url = "github:nix-community/disko/latest";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     parts.url = "github:hercules-ci/flake-parts";
 

@@ -9,6 +9,8 @@ spec:
   # https://cloudnative-pg.io/docs/1.31/quickstart/
   # Primarily for upgrades and instance failures; both replicas share one node.
   instances: 2
+  postgresUID: 45432
+  postgresGID: 45432
   # https://cloudnative-pg.io/docs/1.31/image_catalog/
   imageCatalogRef:
     apiGroup: postgresql.cnpg.io
@@ -25,8 +27,8 @@ spec:
       owner: ${APP}
   # https://cloudnative-pg.io/docs/1.31/storage/
   storage:
-    storageClass: local-path
-    size: ${CNPG_CAPACITY:=5Gi}
+    storageClass: openebs-zfs-postgres
+    size: ${CNPG_CAPACITY:=1Gi}
   # https://cloudnative-pg.io/docs/1.31/resource_management/
   resources:
     requests:

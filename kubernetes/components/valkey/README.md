@@ -30,7 +30,7 @@ HelmRelease to the database Kustomization's health checks.
 ```yaml
 spec:
   dependsOn:
-    - name: local-path-provisioner
+    - name: openebs
       namespace: kube-system
   healthChecks:
     - apiVersion: helm.toolkit.fluxcd.io/v2

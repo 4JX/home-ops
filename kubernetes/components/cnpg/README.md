@@ -1,7 +1,7 @@
 # CNPG component
 
 Each app gets a [PostgreSQL cluster](cluster.yaml) with its own database and
-owner. Both instances use `local-path` storage on the same node. The standby
+owner. Both instances use `openebs-zfs-postgres` storage on the same node. The standby
 covers upgrades and instance failures.
 
 ## Inputs
@@ -10,7 +10,7 @@ covers upgrades and instance failures.
 | --- | --- | --- |
 | `APP` | Cluster name prefix, database, and owner. | Required |
 | `CNPG_MAJOR` | PostgreSQL major from the `postgres` image catalog. | Required |
-| `CNPG_CAPACITY` | Storage per instance. | `5Gi` |
+| `CNPG_CAPACITY` | Storage per instance. | `1Gi` |
 
 ## Adding a database
 
@@ -31,7 +31,7 @@ spec:
   dependsOn:
     - name: cloudnative-pg-catalog
       namespace: cnpg-system
-    - name: local-path-provisioner
+    - name: openebs
       namespace: kube-system
   healthChecks:
     - apiVersion: postgresql.cnpg.io/v1

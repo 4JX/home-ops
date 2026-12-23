@@ -93,8 +93,8 @@ spec:
 
             securityContext:
               runAsNonRoot: true
-              runAsUser: 10000
-              runAsGroup: 10000
+              runAsUser: 50004
+              runAsGroup: 50004
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities:
@@ -220,5 +220,6 @@ spec:
       # NET_ADMIN needs the host user namespace for wg0
       # hostUsers: true
       securityContext:
+        fsGroup: 50004
         seccompProfile:
           type: RuntimeDefault

@@ -72,8 +72,8 @@ spec:
       hostUsers: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 10000
-        runAsGroup: 10000
+        runAsUser: 50003
+        runAsGroup: 50003
         seccompProfile:
           type: RuntimeDefault
     # https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/configuration-file/

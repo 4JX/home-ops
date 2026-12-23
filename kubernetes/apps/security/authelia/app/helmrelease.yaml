@@ -154,7 +154,8 @@ spec:
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 10000
-        runAsGroup: 10000
+        runAsUser: 50001
+        runAsGroup: 50001
+        fsGroup: 50001
         seccompProfile:
           type: RuntimeDefault

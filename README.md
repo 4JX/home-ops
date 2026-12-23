@@ -60,7 +60,7 @@ node, with the host configuration, apps, and automation all kept in Git.
 
 ```sh
 .
-├── bootstrap/         # Initial networking and Flux installation
+├── bootstrap/         # Disk provisioning, networking and Flux installation
 ├── docs/site/         # Public notes and docs
 ├── kubernetes/apps/   # Applications grouped by namespace
 └── nix/               # NixOS host configuration
@@ -90,7 +90,7 @@ The [Kubernetes] cluster runs the apps and their shared services:
 - **Networking & access.** [Cilium] provides pod networking, [Envoy Gateway] routes
   application traffic, [ExternalDNS] publishes DNS records, and [cert-manager]
   issues and renews TLS certificates.
-- **Storage.** [Local-path provisioner] provisions persistent app storage.
+- **Storage.** [OpenEBS ZFS] is used to provision storage.
 - **Secrets & configuration.** SOPS and age keep secrets encrypted in Git;
   [Flux decrypts them][flux-secrets] in the cluster. [Reloader] restarts annotated
   workloads when their referenced Secrets or ConfigMaps change.
@@ -137,6 +137,6 @@ and the setups shared by the
 [externaldns]: kubernetes/apps/network/external-dns/
 [flux-secrets]: kubernetes/apps/flux-system/#secrets
 [gitops configuration]: kubernetes/apps/flux-system/
-[host]: nix/k3s.nix
-[local-path provisioner]: kubernetes/apps/kube-system/local-path-provisioner/
+[host]: nix/default.nix
+[OpenEBS ZFS]: kubernetes/apps/kube-system/openebs/
 [reloader]: kubernetes/apps/kube-system/reloader/

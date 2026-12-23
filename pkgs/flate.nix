@@ -8,19 +8,20 @@
 
 buildGoModule (finalAttrs: {
   pname = "flate";
-  # renovate: datasource=github-releases depName=home-operations/flate
-  version = "0.8.2";
+  # TODO: Configure Renovate postUpgradeTasks to refresh hashes with nix-update
+  # renovate-disabled: datasource=github-releases depName=home-operations/flate
+  version = "0.8.3";
 
   src = fetchFromGitHub {
     owner = "home-operations";
     repo = "flate";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-hK5+M01KYTaAkgpL4JzJtnJl93Wksxv071V307OqiI4=";
+    hash = "sha256-IaeXweecguO3JPJoZOLTgsr1TBrGIpYbC0CieRLxero=";
   };
 
   subPackages = [ "cmd/flate" ];
 
-  vendorHash = "sha256-D9YXzrOkcdam4qG6uiYOoPMGHj1ZD08ST49OiguObkU=";
+  vendorHash = "sha256-sh9RIFVyJ/mPm73pOPdxFEReM4ZEO3kXaE3+dqn0ZxA=";
 
   ldflags = [
     "-s"
