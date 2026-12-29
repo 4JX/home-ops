@@ -9,8 +9,9 @@ spec:
   # https://cloudnative-pg.io/docs/1.31/quickstart/
   # Primarily for upgrades and instance failures; both replicas share one node.
   instances: 2
-  postgresUID: 45432
-  postgresGID: 45432
+  # initdb fails in the standard images with other UID/GID, avoid headaches for now, temporary permanent decision
+  # postgresUID: 45432
+  # postgresGID: 45432
   # https://cloudnative-pg.io/docs/1.31/image_catalog/
   imageCatalogRef:
     apiGroup: postgresql.cnpg.io
