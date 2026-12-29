@@ -41,6 +41,7 @@ in
     services.k3s = {
       enable = true;
       role = "server";
+      package = pkgs.k3s_1_37;
 
       gracefulNodeShutdown.enable = true;
 
@@ -59,7 +60,7 @@ in
 
     environment.systemPackages =
       (with pkgs; [
-        k3s
+        config.services.k3s.package
         fluxcd
       ])
       ++ kubePackages;
