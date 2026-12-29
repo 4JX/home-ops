@@ -12,14 +12,15 @@ Kubernetes Gateway API.
 
 ## Routing & TLS
 
-[Gateway configuration](gateway/) holds shared proxy and TLS settings;
-application routes live alongside their workloads.
+Both gateways use the [shared GatewayClass](gateway/shared/).
+Application routes live alongside their workloads.
 [cert-manager](../../cert-manager/cert-manager/) handles certificate issuance
 and renewal.
 
-`envoy-external` serves public routes through Cloudflare Tunnel. `envoy-vpn`
-serves `*.i.${CLUSTER_DOMAIN}` on a ClusterIP only, reached over
-[WireGuard](../../vpn/wg-portal/).
+- [`envoy-external`](gateway/external/) serves public routes through
+[Cloudflare Tunnel](../cloudflare-tunnel/).
+- [`envoy-vpn`](gateway/vpn/) serves `*.i.${CLUSTER_DOMAIN}` on a ClusterIP
+only, reached over [WireGuard](../../vpn/wg-portal/).
 
 **Reference** · [Gateway API docs](https://gateway-api.sigs.k8s.io/) · [HTTP routing](https://gateway.envoyproxy.io/docs/tasks/traffic/http-routing/) · [Routes across namespaces](https://gateway-api.sigs.k8s.io/guides/multiple-ns/) · [TLS](https://gateway-api.sigs.k8s.io/guides/tls/)
 
