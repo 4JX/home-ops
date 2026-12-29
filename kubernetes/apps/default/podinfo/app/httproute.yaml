@@ -11,7 +11,17 @@ spec:
   hostnames:
     - podinfo.${CLUSTER_DOMAIN}
   rules:
-    - backendRefs:
+    # Test envoy substitutions work
+    # https://www.envoyproxy.io/docs/envoy/latest/configuration/advanced/substitution_formatter
+    - filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: Envoy-Client-IP
+                value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+              - name: Envoy-Peer-IP
+                value: "%DOWNSTREAM_DIRECT_REMOTE_ADDRESS_WITHOUT_PORT%"
+      backendRefs:
         - name: podinfo
           port: 9898
 ---
