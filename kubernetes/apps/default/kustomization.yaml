@@ -6,4 +6,5 @@ components:
   - ../../components/substitutions
 resources:
   - ./namespace.yaml
+  - ./linkwarden/ks.yaml
   - ./podinfo/ks.yaml

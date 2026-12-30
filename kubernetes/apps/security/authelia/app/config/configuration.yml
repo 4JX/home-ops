@@ -90,6 +90,12 @@ identity_providers:
           {{- secret "/secrets/oidc/jwks.pem" | nindent 10 }}
     # https://www.authelia.com/configuration/identity-providers/openid-connect/provider/#authorization_policies
     authorization_policies:
+      linkwarden:
+        default_policy: deny
+        rules:
+          - policy: one_factor
+            subject:
+              - group:linkwarden_user
       # VPN users and admins, groups from LLDAP's bootstrap
       wg-portal:
         default_policy: deny
@@ -101,6 +107,15 @@ identity_providers:
               - group:wg_portal_admin
     # https://www.authelia.com/configuration/identity-providers/openid-connect/clients/
     clients:
+      # https://docs.linkwarden.app/self-hosting/sso-oauth#authelia
+      - client_id: linkwarden
+        client_name: Linkwarden
+        # Digest of AUTHELIA_CLIENT_SECRET in linkwarden-secret
+        client_secret: "$pbkdf2-sha512$310000$a8I1F5iipMURaZdU8EKdGw$5GF.p2laHUCKO5yxKWWzNoz/8i.9IR2Lfrk9/vQ82gQKDirGLlF/p5MbT7UwB2jIP.5Vm1DENpa0tik3zF15QA"
+        authorization_policy: linkwarden
+        redirect_uris:
+          - https://linkwarden.${CLUSTER_DOMAIN}/api/v1/auth/callback/authelia
+        scopes: [openid, profile, email, groups]
       - client_id: wg-portal
         client_name: WireGuard Portal
         # Digest of OIDC_CLIENT_SECRET in wg-portal-secret

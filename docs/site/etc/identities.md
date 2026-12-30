@@ -22,6 +22,7 @@ UID and GID will typically match for the main user and group. For services with 
 | --- | ---: | ---: |
 | [PostgreSQL (CNPG)](https://github.com/4JX/home-ops/blob/main/kubernetes/components/cnpg/cluster.yaml) | `45432` | `45432` |
 | [Valkey](https://github.com/4JX/home-ops/blob/main/kubernetes/components/valkey/helmrelease.yaml) | `46379` | `46379` |
+| [Meilisearch](https://github.com/4JX/home-ops/blob/main/kubernetes/apps/default/linkwarden/app/helmrelease.yaml) | `47700` | `47700` |
 
 ### Platform applications
 
@@ -37,6 +38,7 @@ UID and GID will typically match for the main user and group. For services with 
 | Workload | UID | GID |
 | --- | ---: | ---: |
 | [Podinfo](https://github.com/4JX/home-ops/blob/main/kubernetes/apps/default/podinfo/app/helmrelease.yaml) | `51001` | `51001` |
+| [Linkwarden](https://github.com/4JX/home-ops/blob/main/kubernetes/apps/default/linkwarden/app/helmrelease.yaml) | `51002` | `51002` |
 
 ### Shared groups
 
