@@ -38,3 +38,32 @@ spec:
   targetNamespace: kube-system
   timeout: 5m
   wait: false
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cilium-routes
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: cilium
+      app.kubernetes.io/component: routes
+  # Envoy installs the Gateway API CRDs
+  dependsOn:
+    - name: envoy-gateway
+      namespace: network
+  interval: 1h
+  path: ./kubernetes/apps/kube-system/cilium/routes
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: cluster-settings
+        optional: false
+  prune: true
+  sourceRef:
+    kind: ExternalArtifact
+    name: cilium
+  targetNamespace: kube-system
+  timeout: 5m
+  wait: false

@@ -33,8 +33,21 @@ spec:
     envoy:
       # HTTP routing uses standalone Envoy Gateway, with no Cilium L7 policies
       enabled: false
+    # https://docs.cilium.io/en/stable/observability/hubble/hubble-ui/
     hubble:
-      enabled: false
+      enabled: true
+      relay:
+        enabled: true
+        rollOutPods: true
+        # Require the UI's client certificate on the Relay API
+        # https://docs.cilium.io/en/stable/observability/hubble/configuration/tls/
+        tls:
+          server:
+            enabled: true
+            mtls: true
+      ui:
+        enabled: true
+        rollOutPods: true
     ipam:
       # k3s owns address allocation; Cilium consumes each node's PodCIDR
       mode: kubernetes

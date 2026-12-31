@@ -20,6 +20,12 @@
 
     environment.systemPackages = [ pkgs.cilium-cli ];
 
+    networking.firewall.extraInputRules = ''
+      # Hubble Relay connects to the node's Hubble server
+      iifname { "cilium_host", "lxc*" } ip saddr ${config.local.home-ops.podCIDR} tcp dport 4244 \
+        accept comment "Pods to Hubble server"
+    '';
+
     networking.firewall.extraReversePathFilterRules = ''
       # Cilium host devices can receive traffic whose return route differs
       iifname { "cilium_host", "cilium_net" } accept
