@@ -2,13 +2,41 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: cluster-domain
+  name: cluster-domain-external
 spec:
-  secretName: cluster-domain-tls
+  secretName: cluster-domain-external-tls
   dnsNames:
     - ${CLUSTER_DOMAIN}
     - "*.${CLUSTER_DOMAIN}"
+  # Defaults to RSA-2048 if left empty
+  # https://cert-manager.io/v1.21-docs/reference/api-docs/#cert-manager.io/v1.CertificatePrivateKey
+  privateKey:
+    algorithm: ECDSA
+    # v1.22 uses 384 as the default ECDSA size, but keep it explicit
+    size: 384
+    # Default since v1.18.0
+    rotationPolicy: Always
+  issuerRef:
+    name: letsencrypt-production
+    kind: ClusterIssuer
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: cluster-domain-vpn
+spec:
+  secretName: cluster-domain-vpn-tls
+  dnsNames:
     - "*.i.${CLUSTER_DOMAIN}"
+  # Defaults to RSA-2048 if left empty
+  # https://cert-manager.io/v1.21-docs/reference/api-docs/#cert-manager.io/v1.CertificatePrivateKey
+  privateKey:
+    algorithm: ECDSA
+    # v1.22 uses 384 as the default ECDSA size, but keep it explicit
+    size: 384
+    # Default since v1.18.0
+    rotationPolicy: Always
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer

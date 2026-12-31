@@ -5,6 +5,9 @@ metadata:
   name: letsencrypt-production
 spec:
   acme:
+    # https://cert-manager.io/docs/configuration/acme/#acme-certificate-profiles
+    # https://letsencrypt.org/docs/profiles/#shortlived
+    profile: shortlived
     server: https://acme-v02.api.letsencrypt.org/directory
     privateKeySecretRef:
       name: letsencrypt-production

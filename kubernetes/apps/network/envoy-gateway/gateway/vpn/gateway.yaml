@@ -23,4 +23,4 @@ spec:
       tls:
         mode: Terminate
         certificateRefs:
-          - name: cluster-domain-tls
+          - name: cluster-domain-vpn-tls

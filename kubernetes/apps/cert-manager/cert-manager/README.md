@@ -21,7 +21,7 @@ and `Zone / Zone / Read` permissions, scoped to the relevant zone.
 
 ## Certificates
 
-[Shared certificates](../../network/certificates/) live under `network/certificates`;
+[Gateway certificates](../../network/certificates/) live under `network/certificates`;
 this directory holds the issuer configuration.
 
 **Reference** · [Certificate resources](https://cert-manager.io/docs/usage/certificate/)

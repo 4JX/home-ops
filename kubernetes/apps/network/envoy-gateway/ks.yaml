@@ -32,7 +32,7 @@ spec:
   dependsOn:
     # Gateway resources cannot be applied until the controller chart installs their CRDs
     - name: envoy-gateway
-    # The HTTPS listener needs the TLS Secret issued by cert-manager
+    # Both HTTPS listeners need their respective TLS Secrets
     - name: certificates
   interval: 1h
   path: ./kubernetes/apps/network/envoy-gateway/gateway
