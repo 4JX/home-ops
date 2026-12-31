@@ -66,7 +66,13 @@ in
       ++ kubePackages;
 
     networking = {
-      nftables.enable = true;
+      nftables = {
+        enable = true;
+        # Preserve Cilium's host identity marks for kubelet probes on firewall reload.
+        # NixOS defaults to a full flush for state versions before 23.11
+        # https://github.com/NixOS/nixpkgs/blob/a349d4b3ce421fa2a68b233bf13609665ebf0884/nixos/modules/services/networking/nftables.nix#L280-L283
+        flushRuleset = false;
+      };
       firewall = {
         checkReversePath = true;
         logReversePathDrops = true;

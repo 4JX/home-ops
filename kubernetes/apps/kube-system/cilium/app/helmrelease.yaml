@@ -21,7 +21,6 @@ spec:
   # https://docs.cilium.io/en/stable/helm-reference/
   values:
     bpf:
-      # NixOS flushes the nftables on firewall reloads
       # Do pod egress SNAT in eBPF
       # https://docs.cilium.io/en/stable/network/concepts/masquerading/#ebpf-based
       masquerade: true
