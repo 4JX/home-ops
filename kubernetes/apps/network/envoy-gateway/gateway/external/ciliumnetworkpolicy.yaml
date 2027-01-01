@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-external
+spec:
+  endpointSelector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: envoy-external
+  ingress:
+    # Allow traffic to reach the rest of the gateway normally
+    # Envoy shifts privileged Service ports by 10000 on the pod
+    # https://github.com/envoyproxy/gateway/blob/v1.10.1/internal/gatewayapi/translator.go#L55
+    # https://github.com/envoyproxy/gateway/blob/v1.10.1/internal/gatewayapi/listener.go#L1478-L1486
+    - fromEntities: [all]
+      toPorts:
+        - ports:
+            - port: "10080" # HTTP redirect
+              protocol: TCP
+            - port: "10443" # Direct HTTPS
+              protocol: TCP
+            - port: "19001" # Metrics
+              protocol: TCP
+            - port: "19002" # Shutdown manager probes
+              protocol: TCP
+            - port: "19003" # Readiness
+              protocol: TCP
+    # Limit the https-cf-tunnel listener to cloudflared
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network
+            app.kubernetes.io/name: cloudflare-tunnel
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP

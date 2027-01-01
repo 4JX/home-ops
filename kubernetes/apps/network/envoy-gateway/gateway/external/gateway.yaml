@@ -24,7 +24,14 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
-      tls:
+      tls: &external-tls
         mode: Terminate
         certificateRefs:
           - name: cluster-domain-external-tls
+    - name: https-cf-tunnel
+      protocol: HTTPS
+      port: 8443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls: *external-tls

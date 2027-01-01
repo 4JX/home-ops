@@ -99,11 +99,19 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
-            sectionName: https
+            sectionName: https-cf-tunnel
         hostnames:
           - auth.${CLUSTER_DOMAIN}
         rules:
-          - backendRefs:
+          - filters:
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                  # Set XFF from Envoy
+                  set:
+                    - name: X-Forwarded-For
+                      value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+                  remove: [Forwarded]
+            backendRefs:
               - identifier: app
 
     persistence:

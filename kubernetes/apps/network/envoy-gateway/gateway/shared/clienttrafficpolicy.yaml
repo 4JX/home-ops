@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/clienttrafficpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: envoy
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-external
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-vpn
+  headers:
+    earlyRequestHeaders:
+      remove: [x-forwarded-for, cf-connecting-ip]
+  # https://gateway.envoyproxy.io/v1.10/api/extension_types/#clienttlssettings
+  tls:
+    minVersion: "1.3"

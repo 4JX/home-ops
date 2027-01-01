@@ -2,16 +2,25 @@
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
-  name: envoy-external
+  name: envoy-external-cf-tunnel
 spec:
+  # Define a policy specifically for cloudflared trusting CF-Connecting-IP for IP detection
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: envoy-external
-  # cloudflared connects from the k3s PodCIDR (nix/k3s.nix)
-  # https://gateway.envoyproxy.io/v1.10/api/extension_types/#xforwardedforsettings
-  # Technically this trusts all pods in the cluster, but it's better than nothing
+      sectionName: https-cf-tunnel
+  # Listener policies replace the Gateway policy so any shared configuration needs to be duplicated here
+  tls:
+    minVersion: "1.3"
+  # cloudflared transparently passes XFF by default
+  headers:
+    earlyRequestHeaders:
+      remove: [x-forwarded-for]
+  # Only cloudflared may connect here (see networkpolicy.yaml)
+  # https://developers.cloudflare.com/fundamentals/reference/http-headers/#cf-connecting-ip
+  # https://gateway.envoyproxy.io/docs/api/extension_types/#customheaderextensionsettings
   clientIPDetection:
-    xForwardedFor:
-      trustedCIDRs:
-        - 10.42.0.0/16
+    customHeader:
+      name: CF-Connecting-IP
+      failClosed: true

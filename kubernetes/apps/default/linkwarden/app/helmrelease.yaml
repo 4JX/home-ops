@@ -185,7 +185,7 @@ spec:
         parentRefs: &external-gateway
           - name: envoy-external
             namespace: network
-            sectionName: https
+            sectionName: https-cf-tunnel
         hostnames:
           - &app-host linkwarden.${CLUSTER_DOMAIN}
         rules:

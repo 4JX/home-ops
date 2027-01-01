@@ -89,7 +89,7 @@ spec:
                   keepAliveTimeout: 3600s
                   originServerName: external.${CLUSTER_DOMAIN}
                   tcpKeepAlive: 7200s
-                service: https://envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443
+                service: https://envoy-external.{{ .Release.Namespace }}.svc.cluster.local:8443
               - service: http_status:404
     # https://bjw-s-labs.github.io/helm-charts/docs/app-template/reference/persistence/
     persistence:
