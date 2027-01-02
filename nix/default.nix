@@ -16,6 +16,7 @@ let
 in
 {
   bootstrap-vpn-client = ./bootstrap-vpn-client.nix;
+  ddns = ./ddns;
 
   hosts = lib.mapAttrs (
     name: _:
@@ -23,6 +24,7 @@ in
     {
       imports = [
         disko.nixosModules.disko
+        ./ddns
         ./storage.nix
         (import ./k3s.nix {
           kubePackages = kubePackages nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
